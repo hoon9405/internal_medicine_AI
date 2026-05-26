@@ -1,0 +1,47 @@
+{
+  "paper_id": "2306.05109",
+  "title": "Yet Another ICU Benchmark: A Flexible Multi-Center Framework for Clinical ML",
+  "authors": ["Robin van de Water", "Hendrik Schmidt", "Paul Elbers", "Patrick Thoral", "Bert Arnrich", "Patrick Rockenschaub"],
+  "year": 2023,
+  "github_url": "https://github.com/rvandewater/YAIB",
+  "datasets": ["MIMIC-III", "MIMIC-IV", "eICU", "AmsterdamUMCdb", "HiRID"],
+  "cohort": {
+    "first_stay_only": null,
+    "min_los_hours": null,
+    "min_age": null,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": null,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": null,
+    "exclusion_other": null,
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": 334812,
+    "cohort_construction_note": "Framework supports dataset-specific native cohort filters with modular cohort definitions; paper emphasizes systematic variation of cohort definition and preprocessing across datasets rather than a single unified cohort."
+  },
+  "prediction_tasks": [
+    {"name": "ICU mortality", "horizon_hours": null, "label_source": "EHR outcome", "prevalence": null},
+    {"name": "Sepsis", "horizon_hours": null, "label_source": "Singer et al. 2016 Sepsis-3", "prevalence": null},
+    {"name": "Acute kidney injury", "horizon_hours": null, "label_source": "KDIGO 2012", "prevalence": null},
+    {"name": "Kidney function", "horizon_hours": null, "label_source": "creatinine-derived", "prevalence": null},
+    {"name": "Length of stay", "horizon_hours": null, "label_source": "encounter duration", "prevalence": null}
+  ],
+  "baselines": [
+    {"name": "Logistic Regression", "family": "linear"},
+    {"name": "LightGBM", "family": "tree"},
+    {"name": "Random Forest", "family": "tree"},
+    {"name": "RNN", "family": "rnn"},
+    {"name": "LSTM", "family": "rnn"},
+    {"name": "GRU", "family": "rnn"},
+    {"name": "TCN", "family": "cnn"},
+    {"name": "Transformer", "family": "transformer"}
+  ],
+  "metrics": ["AUROC", "AUPRC"],
+  "split_strategy": "site-level",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": null,
+  "extraction_confidence": "high",
+  "extraction_notes": "YAIB is a multi-center benchmarking framework over five ICU datasets with default tasks and extensible optional tasks. The paper reports dataset-internal random splits with cross-validation and also cross-dataset transfer/interoperability experiments; site-level was chosen as the closest controlled-vocabulary split label. Bayesian hyperparameter optimization is part of the pipeline but is not a baseline model. Total stays 334,812 is the sum across all five supported datasets."
+}

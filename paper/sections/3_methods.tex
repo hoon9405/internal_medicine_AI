@@ -1,0 +1,34 @@
+\section{Materials and Methods}
+\label{sec:methods}
+
+\subsection{Data sources and predictive tasks}
+\label{sec:data}
+
+We use two PhysioNet-credentialed public EHR datasets: \textbf{MIMIC-IV v2.2}~\cite{johnson2023mimiciv} (73,181 ICU stays from 50,920 unique patients at Beth Israel Deaconess Medical Center, 2008--2019) and \textbf{eICU-CRD v2.0}~\cite{pollard2018eicu} (200,859 stays from 139,367 unique patients across 208 U.S. hospitals). Both datasets carry patient-level identifiers (\texttt{subject\_id} for MIMIC-IV, \texttt{uniquepid} for eICU-CRD) used for our patient-grouped split below. Two binary outcomes are evaluated: (i) \textbf{24-hour KDIGO~\cite{kdigo2012aki} AKI stage 2+ onset}, derived on MIMIC-IV from creatinine and urine output via the official \texttt{mimic-code} repository derived tables~\cite{johnson2018mimic} and on eICU from creatinine alone; and (ii) \textbf{24-hour vasopressor onset}, defined on MIMIC-IV by the norepinephrine-equivalent dose~\cite{goradia2021norepi} starting within 24 hours of ICU admission and on eICU by any vasopressor infusion (norepinephrine, epinephrine, vasopressin, phenylephrine, dopamine) with positive rate within the same window.
+
+\subsection{Cohort Perturbation Library (CPL)}
+\label{sec:cpl}
+
+The Cohort Perturbation Library is a declarative TOML specification of cohort filters applied to the patient-level stays table prior to model fitting (Table~\ref{tab:cpl}). Seven \textit{Minimal Plausible} perturbations P1--P7 are frozen and provenance-cited: each cites at least one published EHR benchmark paper that uses the alternative definition, so a perturbation is by construction a divergence between two published papers and not an arbitrary stress test. Each cohort is content-addressed by a SHA-256 hash of its sorted patient-stay row IDs, so any downstream result is reproducible from the spec alone. Cohorts smaller than 200 stays or with fewer than 10 events of either class are skipped.
+
+\subsection{Pairwise Rank-Reversal Rate (PRRR)}
+\label{sec:prrr}
+
+For each task $t$ with $M$ models and $|\mathcal{P}|$ perturbations, let $\vauroc_{t,p,m}$ be the seed-and-fold-averaged AUROC for model $m$ on perturbation $p$. Define the $\veps$-tolerant pairwise order
+\[
+\mathrm{ord}_{t,p}(i,j) = \begin{cases} +1 & \text{if } \vauroc_{t,p,i} - \vauroc_{t,p,j} > \veps, \\ -1 & \text{if } \vauroc_{t,p,i} - \vauroc_{t,p,j} < -\veps, \\ 0 & \text{otherwise}. \end{cases}
+\]
+The Pairwise Rank-Reversal Rate is
+\[
+\vprrr_t = \frac{2}{|\mathcal{P}|(|\mathcal{P}|-1)} \sum_{p<p'} \frac{2}{M(M-1)} \sum_{i<j} \indicator{\mathrm{ord}_{t,p}(i,j) \neq \mathrm{ord}_{t,p'}(i,j)},
+\]
+i.e., the fraction of (perturbation-pair, model-pair) combinations in which the pairwise order differs. We pre-registered $\veps = 10^{-3}$ and report sensitivity at $\veps \in \{10^{-4}, 10^{-3}, 10^{-2}\}$. The summation in the indicator captures both \textbf{strict reversals} (both orders are $\pm 1$ but signs differ) and \textbf{tie-emergence} (one order is $0$, the other is $\pm 1$), and we report these separately throughout to resolve the conflation between ``architecture rank flipped'' and ``model separation collapsed within $\veps$.''
+
+\subsection{Rank Stability Audit Protocol (RSAP)}
+\label{sec:rsap}
+
+The RSAP harness consists of: a \textbf{patient-grouped} \texttt{GroupShuffleSplit} (test 0.2) keyed on subject identifier, with an explicit per-fold assertion that no patient appears in both train and test; \textbf{five frozen public model families} (logistic regression with $\ell_2$ regularization; XGBoost~\cite{chen2016xgboost} with 400 trees, max\_depth 6; LightGBM~\cite{ke2017lightgbm} with 400 trees, 31 leaves; XGBoost-shallow with max\_depth 3 as a near-tied counterpart to logistic regression; and a 64-hidden-unit two-layer MLP), all fit on a common feature spec aggregated from first-day labs, vital signs, and Charlson comorbidities --- no model-specific feature engineering; \textbf{5 seeds} $\times$ \textbf{3 evaluation-fold splits} = \textbf{15 effective bootstrap samples} per (model, perturbation), evaluated across all 5 model families; a \textbf{within-model AUROC delta variance decomposition}~\cite{tadigotla2026gtbehrtgaps} with $\Delta_m(p) = \vauroc_{\mathrm{avg}}(m;p) - \vauroc_{\mathrm{avg}}(m;p_{\mathrm{default}})$, reporting $\varratio$ with bootstrap 95\% CI; \textbf{leave-one-perturbation-out} (LOPO) ranges over all seven LOPO subsets; a \textbf{faithful Null-A} that fits each (model, seed) once on the default cohort, persists held-out predictions, and resamples test row identifiers 1000 times to construct an evaluation-side null PRRR distribution; \textbf{repeated patient-grouped size-matching} across 5 downsample seeds, downsampling all perturbed cohorts to a common $N$ to test cohort-effect persistence (the pre-registered hypothesis H3); and a \textbf{train/test 2$\times$2 mechanism decomposition} for P4 and P7 (four quadrants per task $\times$ perturbation: train default $\times$ test default, train default $\times$ test perturbed, train perturbed $\times$ test default, and train perturbed $\times$ test perturbed) that separates evaluation-side from training-side cohort effects. Secondary metrics (AUPRC, Brier score, expected calibration error) are computed for completeness but never used to define rankings.
+
+\input{figures/TABLE_1_provenance.tex}
+
+The total compute is approximately 2{,}350 fits across MIMIC-IV and eICU on a single multi-GPU server (~3 GPU-hours wall). Code, perturbation specs, model wrappers, and cohort hashes are released under MIT license at the project repository.

@@ -1,0 +1,74 @@
+{
+  "raw": {
+    "aki_24h": {
+      "scope": "raw",
+      "n_models": 3,
+      "n_perturbations": 7,
+      "n_pert_pairs": 21,
+      "n_model_pairs": 3,
+      "total_opportunities": 63,
+      "reversals": 6,
+      "prrr_strict": 0.09523809523809523,
+      "baseline_pairwise_margins": {
+        "logreg - mlp": -0.023682142928608485,
+        "logreg - xgb": -0.030849770131870402,
+        "mlp - xgb": -0.007167627203261917
+      },
+      "min_baseline_margin": 0.007167627203261917,
+      "max_baseline_margin": 0.030849770131870402
+    },
+    "vasopressor_24h": {
+      "scope": "raw",
+      "n_models": 3,
+      "n_perturbations": 6,
+      "n_pert_pairs": 15,
+      "n_model_pairs": 3,
+      "total_opportunities": 45,
+      "reversals": 0,
+      "prrr_strict": 0.0,
+      "baseline_pairwise_margins": {
+        "logreg - mlp": -0.019492047475660912,
+        "logreg - xgb": -0.02624110986368322,
+        "mlp - xgb": -0.006749062388022309
+      },
+      "min_baseline_margin": 0.006749062388022309,
+      "max_baseline_margin": 0.02624110986368322
+    }
+  },
+  "size_matched": {
+    "aki_24h": {
+      "scope": "size_matched",
+      "n_models": 3,
+      "n_perturbations": 7,
+      "n_pert_pairs": 21,
+      "n_model_pairs": 3,
+      "total_opportunities": 63,
+      "reversals": 8,
+      "prrr_strict": 0.12698412698412698,
+      "baseline_pairwise_margins": {
+        "logreg - mlp": 0.002363590503020596,
+        "logreg - xgb": -0.01567333560269657,
+        "mlp - xgb": -0.018036926105717166
+      },
+      "min_baseline_margin": 0.002363590503020596,
+      "max_baseline_margin": 0.018036926105717166
+    },
+    "vasopressor_24h": {
+      "scope": "size_matched",
+      "n_models": 3,
+      "n_perturbations": 6,
+      "n_pert_pairs": 15,
+      "n_model_pairs": 3,
+      "total_opportunities": 45,
+      "reversals": 5,
+      "prrr_strict": 0.1111111111111111,
+      "baseline_pairwise_margins": {
+        "logreg - mlp": -0.00608162554538938,
+        "logreg - xgb": -0.02898655353901536,
+        "mlp - xgb": -0.02290492799362598
+      },
+      "min_baseline_margin": 0.00608162554538938,
+      "max_baseline_margin": 0.02898655353901536
+    }
+  }
+}

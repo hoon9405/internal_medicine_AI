@@ -1,0 +1,25 @@
+{
+  "prrr": 0.0,
+  "var_perturbation": 7.407837746491012e-05,
+  "var_seed": 0.00013806261270530074,
+  "ratio": 0.5365563928811987,
+  "ratio_ci_lo": 0.27815835871685995,
+  "ratio_ci_hi": NaN,
+  "gate_pass": true,
+  "perturbations": [
+    "P1",
+    "P2",
+    "P5"
+  ],
+  "models": [
+    "logreg",
+    "xgb"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "task": "aki_24h",
+  "pilot_n": 5000
+}

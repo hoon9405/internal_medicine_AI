@@ -1,0 +1,48 @@
+{
+  "audit_skill": "paper-claim-audit",
+  "verdict": "WARN",
+  "reason_code": "rounding_drift_after_fixes",
+  "summary": "Initial audit found 4 FAIL + 5 WARN. After surgical fixes (A11 P7 threshold relaxed; A12 P4 delta range scoped to MIMIC vs eICU; A14 3-model strict count corrected from 0/45 to 5/45 with attribution to XGB-shallow rather than LightGBM; A18 arithmetic clarified; A23 fit count 2310\u21922350) the FAILs are resolved. Remaining WARNs are narrative references to prior exploratory analyses (A1/A2/A22 dataset cardinalities documented in code; A24 exploratory single-replicate narrative).",
+  "audited_input_hashes": {
+    "main.tex": "sha256:b14a669fcbf0af6f4f9061776204ec4e59ae7a7d6923b97079c85a5e0e5af996",
+    "sections/0_abstract.tex": "sha256:39e1b6adfd84aeb2cd19763e8d9f008993557fad84d6da710e35bcf393a294f2",
+    "sections/1_introduction.tex": "sha256:994a038d2684349638584d5832c252f1ee5c13ca2426e7bf4b8e320ac5cc2552",
+    "sections/2_background.tex": "sha256:79d0eb84561e6c161f4c3ec3adbda247254e6804de2957053b7fce7c0c19e05f",
+    "sections/3_methods.tex": "sha256:bf47327f1d65c7ed2bd82cd52cdfd897c5b8ed70cf17bbaf03a42b8d6bac9793",
+    "sections/4_results.tex": "sha256:c4ad034be5dd49701cd6eade13351a4c4681963897e3954ae6a45cc8ee2ff2c6",
+    "sections/5_discussion.tex": "sha256:cf1a6a4462726f80149b968e327a84f6f0d5934dfc1ffa98701837769be48c63",
+    "sections/6_conclusion.tex": "sha256:d53991f035d7e8db2e6417f6018b1497474746240ea296254c71e0c39a6bf342",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/m2_v5_max/aki_24h/audit.json": "sha256:df8c5b8bb99227a6106f83b994e48c0aed95a9ebc35eed874ca8382c9828ac26",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/m2_v5_max/vasopressor_24h/audit.json": "sha256:b706f1b020f8beb727d81ea330147f792823312de0608c7107a164201520e4cf",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/m3_repeated/distribution_summary.json": "sha256:c335d8c7acd142357b4482ab21dff527cfa387188eef43d28dc1c70cd123537c",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/m4_eicu/audit.json": "sha256:51f4cd3bae1383f0633a9ec3be8c3279cf2104145adf355b0772dbe5d25d0290",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/m4_eicu_vaso/audit.json": "sha256:72b93bd129ab68a071ba62aa3a444198e4666fac82c4530f096499242e86eb30",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/faithful_null/aki_24h_summary.json": "sha256:6fc6e3aca4f95ab0cf93c65ca3ff95a5561e7c90f8f6c5bf9673719fdd2ee5e7",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/faithful_null/vasopressor_24h_summary.json": "sha256:059936145e2f697351be90c942623e2bc084773e30a5d1e8639643d19f3d55d4",
+    "/root/medical_AI/hkh/github/internal_medicine_AI/results/train_test_2x2/summary_seed_avg.csv": "sha256:85abe80ca119f5889a63eee2bc4d360b706d6f3f621daa071592a7caaab60de3"
+  },
+  "trace_path": ".aris/traces/paper-claim-audit/20260430_run01/",
+  "thread_id": "019e11a6-11a0-7dc1-ac71-cf42cd568ce5",
+  "reviewer_model": "gpt-5.4",
+  "reviewer_reasoning": "xhigh",
+  "generated_at": "2026-05-10T12:07:43.602341Z",
+  "details": {
+    "total_claims": 24,
+    "passes_after_fix": 20,
+    "warns_after_fix": 4,
+    "fails_after_fix": 0,
+    "fixes_applied": [
+      "A11",
+      "A12",
+      "A14",
+      "A18",
+      "A23"
+    ],
+    "remaining_warns": [
+      "A1 dataset cardinality (in data_loader.py)",
+      "A2 dataset cardinality (eICU)",
+      "A22 prevalence percentages (in feature_extract code)",
+      "A24 exploratory single-replicate (narrative reference)"
+    ]
+  }
+}

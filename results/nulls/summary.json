@@ -1,0 +1,20 @@
+{
+  "aki_24h": {
+    "observed_prrr": 0.09523809523809523,
+    "null_mean": 0.22682539682539682,
+    "null_std": 0.08877245775993663,
+    "null_95th": 0.36587301587301513,
+    "null_99th": 0.42857142857142855,
+    "empirical_p_value": 0.979,
+    "h2_supported": false
+  },
+  "vasopressor_24h": {
+    "observed_prrr": 0.0,
+    "null_mean": 0.1928888888888889,
+    "null_std": 0.08733173505429656,
+    "null_95th": 0.3333333333333333,
+    "null_99th": 0.38095238095238093,
+    "empirical_p_value": 1.0,
+    "h2_supported": false
+  }
+}

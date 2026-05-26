@@ -1,0 +1,120 @@
+\begin{thebibliography}{21}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chen and Guestrin(2016)]{chen2016xgboost}
+Tianqi Chen and Carlos Guestrin.
+\newblock {XGBoost}: A scalable tree boosting system.
+\newblock In \emph{Proceedings of the 22nd {ACM} {SIGKDD} International Conference on Knowledge Discovery and Data Mining}, pages 785--794, 2016.
+\newblock \doi{10.1145/2939672.2939785}.
+
+\bibitem[Choudhary et~al.(2024)Choudhary, Gupta, and Thomas]{choudhary2024icusepsismdp}
+Kartik Choudhary, Dhawal Gupta, and Philip~S. Thomas.
+\newblock {ICU-Sepsis}: A benchmark {MDP} built from real medical data.
+\newblock \emph{arXiv preprint arXiv:2406.05646}, 2024.
+
+\bibitem[Collins et~al.(2024)Collins, Moons, Dhiman, Riley, Beam, {Van Calster}, Ghassemi, Liu, Reitsma, van Smeden, Boulesteix, Camaradou, Celi, Denaxas, Denniston, Glocker, Golub, Harvey, Heinze, Hoffman, Kengne, Lam, Lee, Loder, Maier-Hein, Mateen, McCradden, Oakden-Rayner, Ordish, Parnell, Rose, Singh, Wynants, and Logullo]{collins2024tripodai}
+Gary~S. Collins, Karel G.~M. Moons, Paula Dhiman, Richard~D. Riley, Andrew~L. Beam, Ben {Van Calster}, Marzyeh Ghassemi, Xiaoxuan Liu, Johannes~B. Reitsma, Maarten van Smeden, Anne-Laure Boulesteix, Jennifer~Catherine Camaradou, Leo~Anthony Celi, Spiros Denaxas, Alastair~K. Denniston, Ben Glocker, Robert~M. Golub, Hugh Harvey, Georg Heinze, Michael~M. Hoffman, Andre~Pascal Kengne, Emily Lam, Naomi Lee, Elizabeth~W. Loder, Lena Maier-Hein, Bilal~A. Mateen, Melissa~D. McCradden, Lauren Oakden-Rayner, Johan Ordish, Richard Parnell, Sherri Rose, Karandeep Singh, Laure Wynants, and Patricia Logullo.
+\newblock {TRIPOD+AI} statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.
+\newblock \emph{The {BMJ}}, 385:\penalty0 e078378, 2024.
+\newblock \doi{10.1136/bmj-2023-078378}.
+
+\bibitem[G{\'a}rate et~al.(2026)G{\'a}rate, Chausa, Moreno, Luque, D{\'i}az-Brito, and G{\'o}mez]{garate2026governance}
+Francisco~Jos{\'e} G{\'a}rate, Paloma Chausa, Diego Moreno, Judit~L{\'o}pez Luque, Vicens D{\'i}az-Brito, and Enrique~Javier G{\'o}mez.
+\newblock A governance and evaluation framework for deterministic, rule-based clinical decision support in empiric antibiotic prescribing.
+\newblock \emph{arXiv preprint arXiv:2603.10027}, 2026.
+
+\bibitem[Goradia et~al.(2021)Goradia, Sardar, and Yadav]{goradia2021norepi}
+Shubhi Goradia, Stephen~S. Sardar, and Hemang Yadav.
+\newblock Vasopressor dose equivalence: A scoping review and suggested formula.
+\newblock \emph{Journal of Critical Care}, 61:\penalty0 233--240, 2021.
+\newblock \doi{10.1016/j.jcrc.2020.10.029}.
+
+\bibitem[Huang et~al.(2025)Huang, Yang, and Rahmani]{huang2025mimicsepsis}
+Yong Huang, Zhongqi Yang, and Amir Rahmani.
+\newblock {MIMIC-Sepsis}: A curated benchmark for modeling and learning from sepsis trajectories in the {ICU}.
+\newblock \emph{arXiv preprint arXiv:2510.24500}, 2025.
+
+\bibitem[Irany and Akwafuo(2026)]{irany2026gpt2mimic}
+Fariba~Afrin Irany and Sampson Akwafuo.
+\newblock From generative modeling to clinical classification: A {GPT}-based architecture for {EHR} notes.
+\newblock \emph{arXiv preprint arXiv:2601.21955}, 2026.
+
+\bibitem[Johnson et~al.(2018)Johnson, Pollard, and Mark]{johnson2018mimic}
+Alistair E.~W. Johnson, Tom~J. Pollard, and Roger~G. Mark.
+\newblock The {MIMIC} code repository: enabling reproducibility in critical care research.
+\newblock \emph{Journal of the American Medical Informatics Association}, 25\penalty0 (1):\penalty0 32--39, 2018.
+\newblock \doi{10.1093/jamia/ocx084}.
+
+\bibitem[Johnson et~al.(2023)Johnson, Bulgarelli, Shen, Gayles, Shammout, Horng, Pollard, Hao, Moody, Gow, Lehman, Celi, and Mark]{johnson2023mimiciv}
+Alistair E.~W. Johnson, Lucas Bulgarelli, Lu~Shen, Alvin Gayles, Ayad Shammout, Steven Horng, Tom~J. Pollard, Sicheng Hao, Benjamin Moody, Brian Gow, Li-Wei~H. Lehman, Leo~A. Celi, and Roger~G. Mark.
+\newblock {MIMIC-IV}, a freely accessible electronic health record dataset.
+\newblock \emph{Scientific Data}, 10:\penalty0 1, 2023.
+\newblock \doi{10.1038/s41597-022-01899-x}.
+
+\bibitem[Ke et~al.(2017)Ke, Meng, Finley, Wang, Chen, Ma, Ye, and Liu]{ke2017lightgbm}
+Guolin Ke, Qi~Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei Ye, and Tie-Yan Liu.
+\newblock {LightGBM}: A highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in Neural Information Processing Systems 30}, 2017.
+
+\bibitem[{Kidney Disease: Improving Global Outcomes (KDIGO) Acute Kidney Injury Work Group}(2012)]{kdigo2012aki}
+{Kidney Disease: Improving Global Outcomes (KDIGO) Acute Kidney Injury Work Group}.
+\newblock {KDIGO} clinical practice guideline for acute kidney injury.
+\newblock \emph{Kidney International Supplements}, 2:\penalty0 1--138, 2012.
+
+\bibitem[Li et~al.(2026)Li, Yao, Xu, Liang, Li, Xu, and Liu]{li2026dtbehrt}
+Deyi Li, Zijun Yao, Qi~Xu, Muxuan Liang, Lingyao Li, Zijian Xu, and Mei Liu.
+\newblock {DT-BEHRT}: Disease trajectory-aware transformer for interpretable patient representation learning.
+\newblock \emph{arXiv preprint arXiv:2603.10180}, 2026.
+
+\bibitem[Li et~al.(2019)Li, Rao, Solares, Hassaine, Ramakrishnan, Canoy, Zhu, Rahimi, and Salimi-Khorshidi]{li2019behrt}
+Yikuan Li, Shishir Rao, Jose Roberto~Ayala Solares, Abdelaali Hassaine, Rema Ramakrishnan, Dexter Canoy, Yajie Zhu, Kazem Rahimi, and Gholamreza Salimi-Khorshidi.
+\newblock {BEHRT}: Transformer for electronic health records.
+\newblock \emph{arXiv preprint arXiv:1907.09538}, 2019.
+
+\bibitem[Norgeot et~al.(2020)Norgeot, Quer, Beaulieu-Jones, Torkamani, Dias, Gianfrancesco, Arnaout, Kohane, Saria, Topol, Obermeyer, Yu, and Butte]{norgeot2020miclaim}
+Beau Norgeot, Giorgio Quer, Brett~K. Beaulieu-Jones, Ali Torkamani, Raquel Dias, Milena Gianfrancesco, Rima Arnaout, Isaac~S. Kohane, Suchi Saria, Eric Topol, Ziad Obermeyer, Bin Yu, and Atul~J. Butte.
+\newblock Minimum information about clinical artificial intelligence modeling: the {MI-CLAIM} checklist.
+\newblock \emph{Nature Medicine}, 26:\penalty0 1320--1324, 2020.
+\newblock \doi{10.1038/s41591-020-1041-y}.
+
+\bibitem[Pollard et~al.(2018)Pollard, Johnson, Raffa, Celi, Mark, and Badawi]{pollard2018eicu}
+Tom~J. Pollard, Alistair E.~W. Johnson, Jesse~D. Raffa, Leo~A. Celi, Roger~G. Mark, and Omar Badawi.
+\newblock The {eICU} collaborative research database, a freely available multi-center database for critical care research.
+\newblock \emph{Scientific Data}, 5:\penalty0 180178, 2018.
+\newblock \doi{10.1038/sdata.2018.178}.
+
+\bibitem[Rajamohan et~al.(2025)Rajamohan, Gao, Zhu, Huang, Chen, Cho, Deniz, and Razavian]{rajamohan2025foundation}
+Haresh~Rengaraj Rajamohan, Xiang Gao, Weicheng Zhu, Shih-Lun Huang, Long Chen, Kyunghyun Cho, Cem~M. Deniz, and Narges Razavian.
+\newblock Foundation models for clinical records at health system scale.
+\newblock \emph{arXiv preprint arXiv:2507.00574}, 2025.
+
+\bibitem[Rasmy et~al.(2020)Rasmy, Xiang, Xie, Tao, and Zhi]{rasmy2020medbert}
+Laila Rasmy, Yang Xiang, Ziqian Xie, Cui Tao, and Degui Zhi.
+\newblock {Med-BERT}: pre-trained contextualized embeddings on large-scale structured electronic health records for disease prediction.
+\newblock \emph{arXiv preprint arXiv:2005.12833}, 2020.
+
+\bibitem[Tadigotla(2026)]{tadigotla2026gtbehrtgaps}
+Krish Tadigotla.
+\newblock Translational gaps in graph transformers for longitudinal {EHR} prediction: A critical appraisal of {GT-BEHRT}.
+\newblock \emph{arXiv preprint arXiv:2603.13231}, 2026.
+
+\bibitem[van~de Water et~al.(2023)van~de Water, Schmidt, Elbers, Thoral, Arnrich, and Rockenschaub]{vandewater2023yaib}
+Robin van~de Water, Hendrik Schmidt, Paul Elbers, Patrick Thoral, Bert Arnrich, and Patrick Rockenschaub.
+\newblock Yet another {ICU} benchmark: A flexible multi-center framework for clinical {ML}.
+\newblock \emph{arXiv preprint arXiv:2306.05109}, 2023.
+
+\bibitem[Wang et~al.(2026)Wang, Xu, Najjuuko, Alba, and Lu]{wang2026cura}
+Sizhe Wang, Ziqi Xu, Claire Najjuuko, Charles Alba, and Chenyang Lu.
+\newblock {CURA}: Clinical uncertainty risk alignment for language model-based risk prediction.
+\newblock \emph{arXiv preprint arXiv:2604.14651}, 2026.
+
+\bibitem[Wornow et~al.(2023)Wornow, Thapa, Steinberg, Fries, and Shah]{wornow2023ehrshot}
+Michael Wornow, Rahul Thapa, Ethan Steinberg, Jason Fries, and Nigam Shah.
+\newblock {EHRSHOT}: An {EHR} benchmark for few-shot evaluation of foundation models.
+\newblock \emph{arXiv preprint arXiv:2307.02028}, 2023.
+
+\end{thebibliography}

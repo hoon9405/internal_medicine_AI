@@ -1,0 +1,23 @@
+# eICU lean perturbation set (P1 default, P4 positive control, P7 negative control).
+
+[task.aki_24h]
+label = "first KDIGO AKI stage 2+ within 24h, creatinine-based"
+horizon_h = 24
+
+[perturbation.minimal_plausible.first_stay_only]
+id = "P1"
+description = "first ICU stay only (vs all stays)"
+provenance = "eICU equivalent of MIMIC P1; uses unitvisitnumber == 1"
+filter = "stay_rank == 1"
+
+[perturbation.minimal_plausible.medical_icu_only]
+id = "P4"
+description = "MICU only (vs all unittypes)"
+provenance = "eICU MICU; positive control (was load-bearing on MIMIC under patient-level split)"
+filter = "first_careunit == 'MICU'"
+
+[perturbation.minimal_plausible.exclude_readmissions]
+id = "P7"
+description = "Index encounter only (vs include readmissions)"
+provenance = "Negative control: was leakage artifact on MIMIC under stay-level split, vanished under patient-level"
+filter = "encounter_rank == 1"

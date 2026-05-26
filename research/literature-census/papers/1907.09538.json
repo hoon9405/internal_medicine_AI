@@ -1,0 +1,48 @@
+{
+  "paper_id": "1907.09538",
+  "title": "BEHRT: Transformer for Electronic Health Records",
+  "authors": [
+    "Yikuan Li",
+    "Shishir Rao",
+    "Jose Roberto Ayala Solares",
+    "Abdelaali Hassaine",
+    "Dexter Canoy",
+    "Yajie Zhu",
+    "Kazem Rahimi",
+    "Gholamreza Salimi-Khorshidi"
+  ],
+  "year": 2019,
+  "github_url": null,
+  "datasets": ["other"],
+  "cohort": {
+    "first_stay_only": false,
+    "min_los_hours": null,
+    "min_age": null,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": null,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": 5,
+    "exclusion_other": "Included only patients from CPRD practices eligible for HES linkage and meeting CPRD quality standards; task-specific cohorts also required at least one diagnosis in the next visit, next 6 months, or next 12 months.",
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": null,
+    "cohort_construction_note": "Started from about 8 million patients in linked CPRD/HES data; after linkage/quality filtering and requiring at least 5 visits, 1.6 million patients remained. Diagnoses from Read codes and ICD-10 were mapped to 301 CALIBER disease codes, and longitudinal GP/hospital visit histories were used."
+  },
+  "prediction_tasks": [
+    {"name": "Next-visit disease prediction", "horizon_hours": null, "label_source": "Future diagnoses in the next visit, using Read/ICD-10 diagnoses mapped to 301 CALIBER codes", "prevalence": null},
+    {"name": "Next-6-month disease prediction", "horizon_hours": 4380, "label_source": "Diagnoses occurring in the next 6 months, using Read/ICD-10 diagnoses mapped to 301 CALIBER codes", "prevalence": null},
+    {"name": "Next-12-month disease prediction", "horizon_hours": 8760, "label_source": "Diagnoses occurring in the next 12 months, using Read/ICD-10 diagnoses mapped to 301 CALIBER codes", "prevalence": null}
+  ],
+  "baselines": [
+    {"name": "Deepr", "family": "cnn"},
+    {"name": "RETAIN", "family": "rnn"}
+  ],
+  "metrics": ["AUROC", "APS"],
+  "split_strategy": "patient-level",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": false,
+  "extraction_confidence": "high",
+  "extraction_notes": "Dataset is CPRD (Clinical Practice Research Datalink, UK primary care EHR) linked to HES; per instruction this is recorded as datasets=['other']. The paper reports 1.6 million patients after preprocessing, with task-specific totals of 699K (next visit), 391K (6 months), and 342K (12 months) after final task filtering."
+}

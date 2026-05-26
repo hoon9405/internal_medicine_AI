@@ -1,0 +1,13 @@
+\begin{abstract}
+\noindent\textbf{Objective:} Quantify whether reported AUROC on public-EHR predictive benchmarks (MIMIC-IV, eICU-CRD) is sensitive to cohort-definition choices that vary across published papers, and whether architecture rankings remain stable.
+
+\noindent\textbf{Materials and Methods:} We introduce a Cohort Perturbation Library (CPL) with seven perturbations cited from published variants; the Pairwise Rank-Reversal Rate (PRRR), reported as separate strict-reversal and tie-emergence rates; and a Rank Stability Audit Protocol (RSAP) with patient-grouped split, train/test 2$\times$2 mechanism decomposition, faithful Null-A on persisted predictions, leave-one-perturbation-out, and repeated size-matching. Five model families fit with 15 effective bootstrap samples per (model, perturbation) on MIMIC-IV (73,181 stays) and replicated on eICU-CRD (200,859 stays) for 24-h KDIGO AKI stage 2$+$ and 24-h vasopressor onset.
+
+\noindent\textbf{Results:} On MIMIC-IV, $\varratio = 2.17$ (95\% CI 1.61--3.65) for AKI and $7.02$ (4.95--12.71) for vasopressor. P7 (readmission) appears load-bearing under stay-level splitting but is a leakage artifact under patient-level split plus 2$\times$2 decomposition; P4 (medical-ICU restriction) survives, mechanism predominantly training-distribution shift. \textbf{Strict architecture-rank reversals are model-pool-dependent}: 5/45 with three diverse models versus 10/150 (6.7\%) with LightGBM and shallow XGBoost added (per-competitor attribution: shallow XGBoost contributes all five new vasopressor reversals; LightGBM contributes zero because its response profile tracks XGBoost too closely). Pre-registered hypothesis on size-matched persistence was falsified under five repeated downsample seeds and reported transparently. The pattern qualitatively replicates on eICU-CRD.
+
+\noindent\textbf{Discussion:} Reported AUROC is not directly comparable across papers using different cohort definitions; reviewers should require a CPL+PRRR audit alongside primary tables, and architecture-rank claims must declare the model pool because near-tied competitors expose previously hidden fragility.
+
+\noindent\textbf{Conclusion:} A reusable, public audit instrument for clinical-informatics benchmark reproducibility, validated on two public EHR sources.
+
+\noindent\textbf{Keywords:} EHR benchmarking; reproducibility; cohort definition; predictive model evaluation; MIMIC-IV; eICU; rank stability.
+\end{abstract}

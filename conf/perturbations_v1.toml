@@ -1,0 +1,55 @@
+# Cohort Perturbation Library — frozen Minimal Plausible perturbation set v1
+# Each entry has stable id, clinical/provenance citation, applied-to tasks, deterministic filter.
+
+[task.aki_24h]
+label = "first KDIGO AKI stage 2+ within 24h of stay-T0"
+horizon_h = 24
+positive_def = "creatinine >= 2x baseline OR urine output < 0.5 mL/kg/h x 12h"
+
+[task.vasopressor_24h]
+label = "norepinephrine-equivalent vasopressor onset within 24h"
+horizon_h = 24
+positive_def = "norepinephrine OR vasopressin OR phenylephrine OR epinephrine start"
+
+[perturbation.minimal_plausible.first_stay_only]
+id = "P1"
+description = "Restrict to subject's first ICU stay (vs all stays)"
+provenance = "MIMIC code repository default; many MIMIC-IV papers also use all-stays"
+filter = "stay_rank == 1"
+
+[perturbation.minimal_plausible.min_los_24h]
+id = "P2"
+description = "Increase minimum LOS from 12h to 24h"
+provenance = "EHRSHOT/general default 12h vs Razavian 2025 24h"
+filter = "stay_los_hours >= 24"
+
+[perturbation.minimal_plausible.age_threshold_18]
+id = "P3"
+description = "Standard adult-only threshold (vs adolescents-included)"
+provenance = "Adult-only is the most common; some pediatric-adjacent papers use >= 16"
+filter = "age >= 18"
+
+[perturbation.minimal_plausible.medical_icu_only]
+id = "P4"
+description = "Restrict to medical ICU (vs all ICU types)"
+provenance = "Sepsis-MIMIC papers restrict to MICU; EHRSHOT uses all ICU types"
+filter = "first_careunit == 'Medical Intensive Care Unit (MICU)'"
+
+[perturbation.minimal_plausible.first24h_min10_labs]
+id = "P5"
+description = "Require >= 10 lab measurements in first 24h (data-density filter)"
+provenance = "BEHRT/EHRSHOT/Razavian 2025 impose min-observation; many MIMIC papers do not"
+filter = "first24h_lab_count >= 10"
+
+[perturbation.minimal_plausible.exclude_ckd]
+id = "P6"
+description = "Exclude pre-existing CKD (AKI task only)"
+provenance = "Some AKI papers exclude CKD as confounder; others include"
+applied_to = ["aki_24h"]
+filter = "has_prior_ckd == False"
+
+[perturbation.minimal_plausible.exclude_readmissions]
+id = "P7"
+description = "Index encounter only (vs include all encounters)"
+provenance = "Some papers index-encounter only; others include readmissions"
+filter = "encounter_rank == 1"

@@ -1,0 +1,51 @@
+{
+  "paper_id": "2307.02028",
+  "title": "EHRSHOT: An EHR Benchmark for Few-Shot Evaluation of Foundation Models",
+  "authors": ["Michael Wornow", "Rahul Thapa", "Ethan Steinberg", "Jason A. Fries", "Nigam H. Shah"],
+  "year": 2023,
+  "github_url": "https://github.com/som-shahlab/ehrshot-benchmark",
+  "datasets": ["EHRSHOT"],
+  "cohort": {
+    "first_stay_only": false,
+    "min_los_hours": null,
+    "min_age": 19,
+    "max_age": 88,
+    "icu_types": null,
+    "exclude_readmissions": false,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": 10,
+    "exclusion_other": null,
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": 6739,
+    "cohort_construction_note": "EHRSHOT is a longitudinal Stanford Medicine STARR/OMOP cohort of 6,739 patients, not restricted to ICU/ED settings. Patients younger than 19 years, older than 88 years, or with fewer than 10 total clinical events were excluded. Dataset has 921,499 visits across the cohort."
+  },
+  "prediction_tasks": [
+    {"name": "Long Length of Stay", "horizon_hours": null, "label_source": "operational outcome from visit length", "prevalence": null},
+    {"name": "30-day Readmission", "horizon_hours": 720, "label_source": "readmission records", "prevalence": null},
+    {"name": "ICU Transfer", "horizon_hours": null, "label_source": "transfer records", "prevalence": null},
+    {"name": "Thrombocytopenia", "horizon_hours": null, "label_source": "lab results", "prevalence": null},
+    {"name": "Hyperkalemia", "horizon_hours": null, "label_source": "lab results", "prevalence": null},
+    {"name": "Hypoglycemia", "horizon_hours": null, "label_source": "lab results", "prevalence": null},
+    {"name": "Hyponatremia", "horizon_hours": null, "label_source": "lab results", "prevalence": null},
+    {"name": "Anemia", "horizon_hours": null, "label_source": "lab results", "prevalence": null},
+    {"name": "Hypertension", "horizon_hours": null, "label_source": "new diagnosis codes", "prevalence": null},
+    {"name": "Hyperlipidemia", "horizon_hours": null, "label_source": "new diagnosis codes", "prevalence": null},
+    {"name": "Pancreatic Cancer", "horizon_hours": null, "label_source": "new diagnosis codes", "prevalence": null},
+    {"name": "Celiac", "horizon_hours": null, "label_source": "new diagnosis codes", "prevalence": null},
+    {"name": "Lupus", "horizon_hours": null, "label_source": "new diagnosis codes", "prevalence": null},
+    {"name": "Acute MI", "horizon_hours": null, "label_source": "new diagnosis codes", "prevalence": null},
+    {"name": "Anticipating Chest X-ray Findings", "horizon_hours": null, "label_source": "chest X-ray findings", "prevalence": null}
+  ],
+  "baselines": [
+    {"name": "Gradient Boosting Machine", "family": "tree"},
+    {"name": "CLMBR-T-base", "family": "foundation"}
+  ],
+  "metrics": ["AUROC", "AUPRC"],
+  "split_strategy": "patient-level",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": null,
+  "extraction_confidence": "high",
+  "extraction_notes": "NeurIPS 2023 Datasets and Benchmarks paper. Benchmark cohort is 6,739 patients with canonical patient-level train/val/test splits of approximately 1,300-2,100 patients per split, but exact train/test counts not provided in the parsed text. Foundation model CLMBR-T-base is a 141M parameter autoregressive transformer pretrained on 2.57M patients from STARR."
+}

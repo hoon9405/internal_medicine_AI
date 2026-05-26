@@ -1,0 +1,13 @@
+{
+  "verifier_version": "1",
+  "paper_dir": "/root/medical_AI/hkh/github/internal_medicine_AI/paper",
+  "assurance": "submission",
+  "generated_at": "2026-05-10T12:07:54Z",
+  "any_problem": false,
+  "submission_blocking": false,
+  "audits": [
+    {"audit":"proof-checker","status":"OK","verdict":"NOT_APPLICABLE","stale":false,"issues":[]},
+    {"audit":"paper-claim-audit","status":"OK","verdict":"WARN","stale":false,"issues":[]},
+    {"audit":"citation-audit","status":"OK","verdict":"WARN","stale":false,"issues":[]}
+  ]
+}

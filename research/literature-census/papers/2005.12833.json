@@ -1,0 +1,43 @@
+{
+  "paper_id": "2005.12833",
+  "title": "Med-BERT: pre-trained contextualized embeddings on large-scale structured electronic health records for disease prediction",
+  "authors": ["Laila Rasmy", "Yang Xiang", "Ziqian Xie", "Cui Tao", "Degui Zhi"],
+  "year": 2020,
+  "github_url": "https://github.com/ZhiGroup/Med-BERT",
+  "datasets": ["other"],
+  "cohort": {
+    "first_stay_only": false,
+    "min_los_hours": null,
+    "min_age": null,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": false,
+    "exclude_ckd_or_prior_renal": false,
+    "data_density_min_observations": 3,
+    "exclusion_other": "Pretraining excluded patients with <3 diagnosis codes and wrong time records. DHF cohort excluded diabetes insipidus, gestational/secondary/neonatal/type I diabetes, age <18 at first diabetes diagnosis, incomplete/incorrect data, single diabetes encounter, single HF encounter, and HF occurring within 30 days of first type II diabetes encounter. PaCa cohorts required age >=45 and no prior other cancer before first pancreatic cancer diagnosis.",
+    "sample_size_train": null,
+    "sample_size_test": 5000,
+    "total_stays": null,
+    "cohort_construction_note": "Med-BERT was pretrained on 28,490,650 unique Cerner patients. Evaluation used three phenotyped cohorts: DHF-Cerner (672,647 patients), PaCa-Cerner (29,405 patients), and PaCa-Truven (42,721 patients). Full training sets were 50,000 for DHF-Cerner and 20,000 each for PaCa-Cerner and PaCa-Truven; all test sets had 5,000 patients."
+  },
+  "prediction_tasks": [
+    {"name": "Heart failure prediction among patients with type II diabetes (DHF-Cerner)", "horizon_hours": null, "label_source": "Phenotyping algorithm using ICD-9/10 diabetes and heart-failure codes plus supporting evidence from A1C/antidiabetic therapy and HF-related medications/labs/procedures; cases required HF at least 30 days after first type II diabetes encounter.", "prevalence": 0.14},
+    {"name": "Pancreatic cancer onset prediction (PaCa-Cerner)", "horizon_hours": null, "label_source": "Phenotyping based on ICD-9 157* or ICD-10 C25* pancreatic cancer codes, restricted to patients age >=45 without prior other cancer before first pancreatic cancer diagnosis.", "prevalence": 0.0007},
+    {"name": "Pancreatic cancer onset prediction (PaCa-Truven)", "horizon_hours": null, "label_source": "Phenotyping based on pancreatic cancer diagnosis codes in Truven Health MarketScan with the same task formulation used for external evaluation.", "prevalence": 0.0006}
+  ],
+  "baselines": [
+    {"name": "Logistic Regression", "family": "linear"},
+    {"name": "Random Forest", "family": "tree"},
+    {"name": "GRU", "family": "rnn"},
+    {"name": "Bi-GRU", "family": "rnn"},
+    {"name": "RETAIN", "family": "rnn"},
+    {"name": "t-W2V", "family": "other"}
+  ],
+  "metrics": ["AUROC"],
+  "split_strategy": "patient-level",
+  "n_seeds": 10,
+  "external_validation": "Truven Health MarketScan Research Database",
+  "reports_subgroup_performance": false,
+  "extraction_confidence": "medium",
+  "extraction_notes": "Per instruction, datasets is set to ['other']. Actual data sources were Cerner Health Facts (version 2017) for pretraining and internal evaluation, plus Truven Health MarketScan Research Database (version 2015) for external evaluation. The paper reports 10 repeated runs / bootstrap repetitions with mean and standard deviation."
+}

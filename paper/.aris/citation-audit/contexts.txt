@@ -1,0 +1,184 @@
+FILE: sections/1_introduction.tex
+KEY:  johnson2018mimic
+CTXT: ...\section{Introduction} \label{sec:intro}  Public electronic health record (EHR) benchmarks --- chiefly MIMIC-IV~\cite{johnson2018mimic, johnson2023mimiciv} and eICU-CRD~\cite{pollard2018eicu} --- underpin...
+---
+FILE: sections/1_introduction.tex
+KEY:  johnson2023mimiciv
+CTXT: ...\section{Introduction} \label{sec:intro}  Public electronic health record (EHR) benchmarks --- chiefly MIMIC-IV~\cite{johnson2018mimic, johnson2023mimiciv} and eICU-CRD~\cite{pollard2018eicu} --- underpin...
+---
+FILE: sections/1_introduction.tex
+KEY:  pollard2018eicu
+CTXT: ...\section{Introduction} \label{sec:intro}  Public electronic health record (EHR) benchmarks --- chiefly MIMIC-IV~\cite{johnson2018mimic, johnson2023mimiciv} and eICU-CRD~\cite{pollard2018eicu} --- underpin most academic clinical-machine-learn...
+---
+FILE: sections/1_introduction.tex
+KEY:  wornow2023ehrshot
+CTXT: ...most academic clinical-machine-learning research, yet each paper fixes a single cohort definition and reports a single AUROC number. There is no canonical convention for cohort construction. EHRSHOT~\cite{wornow2023ehrshot} draws all adult inpatient/ICU types; YAIB~\cite{v...
+---
+FILE: sections/1_introduction.tex
+KEY:  vandewater2023yaib
+CTXT: ...ixes a single cohort definition and reports a single AUROC number. There is no canonical convention for cohort construction. EHRSHOT~\cite{wornow2023ehrshot} draws all adult inpatient/ICU types; YAIB~\cite{vandewater2023yaib} aggregates multi-center data; MIMIC-Sepsis~\cite{...
+---
+FILE: sections/1_introduction.tex
+KEY:  huang2025mimicsepsis
+CTXT: ...ere is no canonical convention for cohort construction. EHRSHOT~\cite{wornow2023ehrshot} draws all adult inpatient/ICU types; YAIB~\cite{vandewater2023yaib} aggregates multi-center data; MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} r...
+---
+FILE: sections/1_introduction.tex
+KEY:  choudhary2024icusepsismdp
+CTXT: ...onstruction. EHRSHOT~\cite{wornow2023ehrshot} draws all adult inpatient/ICU types; YAIB~\cite{vandewater2023yaib} aggregates multi-center data; MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} restrict to sepsis-leaning subsets; recent founda...
+---
+FILE: sections/1_introduction.tex
+KEY:  rajamohan2025foundation
+CTXT: ...ewater2023yaib} aggregates multi-center data; MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} restrict to sepsis-leaning subsets; recent foundation-model work~\cite{rajamohan2025foundation, li2019behrt, rasmy2020medbert} uses additional minimum-observation filters. A re...
+---
+FILE: sections/1_introduction.tex
+KEY:  li2019behrt
+CTXT: ...ewater2023yaib} aggregates multi-center data; MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} restrict to sepsis-leaning subsets; recent foundation-model work~\cite{rajamohan2025foundation, li2019behrt, rasmy2020medbert} uses additional minimum-observation filters. A re...
+---
+FILE: sections/1_introduction.tex
+KEY:  rasmy2020medbert
+CTXT: ...ewater2023yaib} aggregates multi-center data; MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} restrict to sepsis-leaning subsets; recent foundation-model work~\cite{rajamohan2025foundation, li2019behrt, rasmy2020medbert} uses additional minimum-observation filters. A re...
+---
+FILE: sections/1_introduction.tex
+KEY:  tadigotla2026gtbehrtgaps
+CTXT: ...um-observation filters. A reader comparing two published AUROCs has no way to tell whether a numerical gap reflects architecture or cohort. Critiques of the EHR foundation-model evaluation literature~\cite{tadigotla2026gtbehrtgaps, wang2026cura} verbally itemize cohort transparency as a missing...
+---
+FILE: sections/1_introduction.tex
+KEY:  wang2026cura
+CTXT: ...um-observation filters. A reader comparing two published AUROCs has no way to tell whether a numerical gap reflects architecture or cohort. Critiques of the EHR foundation-model evaluation literature~\cite{tadigotla2026gtbehrtgaps, wang2026cura} verbally itemize cohort transparency as a missing...
+---
+FILE: sections/1_introduction.tex
+KEY:  ke2017lightgbm
+CTXT: ...ersals; expanding to five models adds five more strict reversals (10/150 total). Per-competitor attribution shows shallow XGBoost (distinct response profile) contributes the new flips, while LightGBM~\cite{ke2017lightgbm} (within $0.005$ AUROC of XGBoost, profile tracks...
+---
+FILE: sections/2_background.tex
+KEY:  li2019behrt
+CTXT: ...\section{Background and Related Work} \label{sec:background}  \paragraph{Public EHR predictive benchmarks.} Sequential pretraining over visit-tokenized EHR codes was popularized by BEHRT~\cite{li2019behrt} and Med-BERT~\cite{rasmy2020medbert}, and extende...
+---
+FILE: sections/2_background.tex
+KEY:  rasmy2020medbert
+CTXT: ...and Related Work} \label{sec:background}  \paragraph{Public EHR predictive benchmarks.} Sequential pretraining over visit-tokenized EHR codes was popularized by BEHRT~\cite{li2019behrt} and Med-BERT~\cite{rasmy2020medbert}, and extended in EHRSHOT~\cite{wornow2023ehrshot}...
+---
+FILE: sections/2_background.tex
+KEY:  wornow2023ehrshot
+CTXT: ...raph{Public EHR predictive benchmarks.} Sequential pretraining over visit-tokenized EHR codes was popularized by BEHRT~\cite{li2019behrt} and Med-BERT~\cite{rasmy2020medbert}, and extended in EHRSHOT~\cite{wornow2023ehrshot} (a few-shot benchmark on STARR-OMOP), MIMIC-Sepsi...
+---
+FILE: sections/2_background.tex
+KEY:  huang2025mimicsepsis
+CTXT: ...kenized EHR codes was popularized by BEHRT~\cite{li2019behrt} and Med-BERT~\cite{rasmy2020medbert}, and extended in EHRSHOT~\cite{wornow2023ehrshot} (a few-shot benchmark on STARR-OMOP), MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} (...
+---
+FILE: sections/2_background.tex
+KEY:  choudhary2024icusepsismdp
+CTXT: ...\cite{li2019behrt} and Med-BERT~\cite{rasmy2020medbert}, and extended in EHRSHOT~\cite{wornow2023ehrshot} (a few-shot benchmark on STARR-OMOP), MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} (sepsis-leaning curated cohorts), YAIB~\cite{vand...
+---
+FILE: sections/2_background.tex
+KEY:  vandewater2023yaib
+CTXT: ...EHRSHOT~\cite{wornow2023ehrshot} (a few-shot benchmark on STARR-OMOP), MIMIC-Sepsis~\cite{huang2025mimicsepsis} and ICU-Sepsis~\cite{choudhary2024icusepsismdp} (sepsis-leaning curated cohorts), YAIB~\cite{vandewater2023yaib} (multi-center framework over MIMIC, eICU, HiRID,...
+---
+FILE: sections/2_background.tex
+KEY:  rajamohan2025foundation
+CTXT: ...sepsis-leaning curated cohorts), YAIB~\cite{vandewater2023yaib} (multi-center framework over MIMIC, eICU, HiRID, AmsterdamUMCdb), and the current generation of next-event-prediction foundation models~\cite{rajamohan2025foundation, irany2026gpt2mimic, li2026dtbehrt}. Each fixes a single cohort definition and report...
+---
+FILE: sections/2_background.tex
+KEY:  irany2026gpt2mimic
+CTXT: ...sepsis-leaning curated cohorts), YAIB~\cite{vandewater2023yaib} (multi-center framework over MIMIC, eICU, HiRID, AmsterdamUMCdb), and the current generation of next-event-prediction foundation models~\cite{rajamohan2025foundation, irany2026gpt2mimic, li2026dtbehrt}. Each fixes a single cohort definition and report...
+---
+FILE: sections/2_background.tex
+KEY:  li2026dtbehrt
+CTXT: ...sepsis-leaning curated cohorts), YAIB~\cite{vandewater2023yaib} (multi-center framework over MIMIC, eICU, HiRID, AmsterdamUMCdb), and the current generation of next-event-prediction foundation models~\cite{rajamohan2025foundation, irany2026gpt2mimic, li2026dtbehrt}. Each fixes a single cohort definition and report...
+---
+FILE: sections/2_background.tex
+KEY:  tadigotla2026gtbehrtgaps
+CTXT: ...a single cohort definition and reports a single primary metric; few report sensitivity to cohort construction.  \paragraph{Critiques of EHR foundation-model evaluation.} The Tadigotla critical review~\cite{tadigotla2026gtbehrtgaps} explicitly itemizes seven missing evaluation axes...
+---
+FILE: sections/2_background.tex
+KEY:  wang2026cura
+CTXT: ...l review~\cite{tadigotla2026gtbehrtgaps} explicitly itemizes seven missing evaluation axes for graph-transformer EHR-FMs (calibration, fairness, cohort transparency, deployment readiness, etc.). CURA~\cite{wang2026cura} addresses uncertainty alignment for language-mode...
+---
+FILE: sections/2_background.tex
+KEY:  rajamohan2025foundation
+CTXT: ..., fairness, cohort transparency, deployment readiness, etc.). CURA~\cite{wang2026cura} addresses uncertainty alignment for language-model-based risk prediction. Foundation Models for Clinical Records~\cite{rajamohan2025foundation} surfaces \textit{repeated-event leakage}, where r...
+---
+FILE: sections/2_background.tex
+KEY:  tadigotla2026gtbehrtgaps
+CTXT: ...eICU benchmark literature reports performance drops between sites without separating training-side from evaluation-side mechanisms. The JAMIA-AI literature recognizes cohort-construction transparency~\cite{tadigotla2026gtbehrtgaps} but lacks a per-paper sensitivity instrument that...
+---
+FILE: sections/2_background.tex
+KEY:  collins2024tripodai
+CTXT: ...uction transparency~\cite{tadigotla2026gtbehrtgaps} but lacks a per-paper sensitivity instrument that any future work can run.  \paragraph{Reproducibility instruments and audit checklists.} TRIPOD-AI~\cite{collins2024tripodai} and MI-CLAIM~\cite{norgeot2020miclaim} provide st...
+---
+FILE: sections/2_background.tex
+KEY:  norgeot2020miclaim
+CTXT: ...tbehrtgaps} but lacks a per-paper sensitivity instrument that any future work can run.  \paragraph{Reproducibility instruments and audit checklists.} TRIPOD-AI~\cite{collins2024tripodai} and MI-CLAIM~\cite{norgeot2020miclaim} provide structural reporting checklists for clini...
+---
+FILE: sections/2_background.tex
+KEY:  garate2026governance
+CTXT: ...not provide a quantitative per-paper sensitivity instrument runnable against arbitrary architectures and cohorts on public data. Recent governance frameworks for rule-based clinical decision support~\cite{garate2026governance} formalize abstention conventions but again target...
+---
+FILE: sections/3_methods.tex
+KEY:  johnson2023mimiciv
+CTXT: ...\section{Materials and Methods} \label{sec:methods}  \subsection{Data sources and predictive tasks} \label{sec:data}  We use two PhysioNet-credentialed public EHR datasets: \textbf{MIMIC-IV v2.2}~\cite{johnson2023mimiciv} (73,181 ICU stays from 50,920 unique patients at...
+---
+FILE: sections/3_methods.tex
+KEY:  pollard2018eicu
+CTXT: ...led public EHR datasets: \textbf{MIMIC-IV v2.2}~\cite{johnson2023mimiciv} (73,181 ICU stays from 50,920 unique patients at Beth Israel Deaconess Medical Center, 2008--2019) and \textbf{eICU-CRD v2.0}~\cite{pollard2018eicu} (200,859 stays from 139,367 unique patients acros...
+---
+FILE: sections/3_methods.tex
+KEY:  kdigo2012aki
+CTXT: ...y patient-level identifiers (\texttt{subject\_id} for MIMIC-IV, \texttt{uniquepid} for eICU-CRD) used for our patient-grouped split below. Two binary outcomes are evaluated: (i) \textbf{24-hour KDIGO~\cite{kdigo2012aki} AKI stage 2+ onset}, derived on MIMIC-IV from cre...
+---
+FILE: sections/3_methods.tex
+KEY:  johnson2018mimic
+CTXT: ...s are evaluated: (i) \textbf{24-hour KDIGO~\cite{kdigo2012aki} AKI stage 2+ onset}, derived on MIMIC-IV from creatinine and urine output via the official \texttt{mimic-code} repository derived tables~\cite{johnson2018mimic} and on eICU from creatinine alone; and (ii) \text...
+---
+FILE: sections/3_methods.tex
+KEY:  goradia2021norepi
+CTXT: ...mimic-code} repository derived tables~\cite{johnson2018mimic} and on eICU from creatinine alone; and (ii) \textbf{24-hour vasopressor onset}, defined on MIMIC-IV by the norepinephrine-equivalent dose~\cite{goradia2021norepi} starting within 24 hours of ICU admission and on...
+---
+FILE: sections/3_methods.tex
+KEY:  chen2016xgboost
+CTXT: ...t identifier, with an explicit per-fold assertion that no patient appears in both train and test; \textbf{five frozen public model families} (logistic regression with $\ell_2$ regularization; XGBoost~\cite{chen2016xgboost} with 400 trees, max\_depth 6; LightGBM~\cite{ke20...
+---
+FILE: sections/3_methods.tex
+KEY:  ke2017lightgbm
+CTXT: ...ent appears in both train and test; \textbf{five frozen public model families} (logistic regression with $\ell_2$ regularization; XGBoost~\cite{chen2016xgboost} with 400 trees, max\_depth 6; LightGBM~\cite{ke2017lightgbm} with 400 trees, 31 leaves; XGBoost-shallow with m...
+---
+FILE: sections/3_methods.tex
+KEY:  tadigotla2026gtbehrtgaps
+CTXT: ...textbf{3 evaluation-fold splits} = \textbf{15 effective bootstrap samples} per (model, perturbation), evaluated across all 5 model families; a \textbf{within-model AUROC delta variance decomposition}~\cite{tadigotla2026gtbehrtgaps} with $\Delta_m(p) = \vauroc_{\mathrm{avg}}(m;p) -...
+---
+FILE: sections/5_discussion.tex
+KEY:  collins2024tripodai
+CTXT: ...dent (Table~\ref{tab:cpl}). Reviewers of clinical-informatics manuscripts should therefore request a CPL+PRRR audit alongside any primary AUROC table, and reproducibility editorials such as TRIPOD-AI~\cite{collins2024tripodai} and MI-CLAIM~\cite{norgeot2020miclaim} could prod...
+---
+FILE: sections/5_discussion.tex
+KEY:  norgeot2020miclaim
+CTXT: ...clinical-informatics manuscripts should therefore request a CPL+PRRR audit alongside any primary AUROC table, and reproducibility editorials such as TRIPOD-AI~\cite{collins2024tripodai} and MI-CLAIM~\cite{norgeot2020miclaim} could productively add a cohort-perturbation row...
+---
+FILE: sections/5_discussion.tex
+KEY:  wornow2023ehrshot
+CTXT: ...circular criticism that the audit instrument is itself a foundation-model artifact. The P4 perturbation (medical-ICU restriction) is a substantive cohort decision that varies across published papers~\cite{wornow2023ehrshot, huang2025mimicsepsis, choudhary2024icusepsismdp}; some reviewers may classify it as ``domain shift...
+---
+FILE: sections/5_discussion.tex
+KEY:  huang2025mimicsepsis
+CTXT: ...circular criticism that the audit instrument is itself a foundation-model artifact. The P4 perturbation (medical-ICU restriction) is a substantive cohort decision that varies across published papers~\cite{wornow2023ehrshot, huang2025mimicsepsis, choudhary2024icusepsismdp}; some reviewers may classify it as ``domain shift...
+---
+FILE: sections/5_discussion.tex
+KEY:  choudhary2024icusepsismdp
+CTXT: ...circular criticism that the audit instrument is itself a foundation-model artifact. The P4 perturbation (medical-ICU restriction) is a substantive cohort decision that varies across published papers~\cite{wornow2023ehrshot, huang2025mimicsepsis, choudhary2024icusepsismdp}; some reviewers may classify it as ``domain shift...
+---
+FILE: sections/5_discussion.tex
+KEY:  tadigotla2026gtbehrtgaps
+CTXT: ...pears in the literature. Pending future work includes prospective external validation on data from a third health system, subgroup stratification (race, sex, insurance) following the fairness axis of~\cite{tadigotla2026gtbehrtgaps}, foundation-model-pool audit (BEHRT, Med-BERT, EH...
+---
+FILE: sections/5_discussion.tex
+KEY:  li2019behrt
+CTXT: ...lth system, subgroup stratification (race, sex, insurance) following the fairness axis of~\cite{tadigotla2026gtbehrtgaps}, foundation-model-pool audit (BEHRT, Med-BERT, EHRSHOT pretrained checkpoints~\cite{li2019behrt, rasmy2020medbert, wornow2023ehrshot}), and time-to-event tasks beyond binary classific...
+---
+FILE: sections/5_discussion.tex
+KEY:  rasmy2020medbert
+CTXT: ...lth system, subgroup stratification (race, sex, insurance) following the fairness axis of~\cite{tadigotla2026gtbehrtgaps}, foundation-model-pool audit (BEHRT, Med-BERT, EHRSHOT pretrained checkpoints~\cite{li2019behrt, rasmy2020medbert, wornow2023ehrshot}), and time-to-event tasks beyond binary classific...
+---
+FILE: sections/5_discussion.tex
+KEY:  wornow2023ehrshot
+CTXT: ...lth system, subgroup stratification (race, sex, insurance) following the fairness axis of~\cite{tadigotla2026gtbehrtgaps}, foundation-model-pool audit (BEHRT, Med-BERT, EHRSHOT pretrained checkpoints~\cite{li2019behrt, rasmy2020medbert, wornow2023ehrshot}), and time-to-event tasks beyond binary classific...
+---

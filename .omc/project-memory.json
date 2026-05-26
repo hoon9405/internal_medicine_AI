@@ -1,0 +1,226 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1779793650365,
+  "projectRoot": "/root/medical_AI/hkh/github/internal_medicine_AI",
+  "techStack": {
+    "languages": [
+      {
+        "name": "Python",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "pyproject.toml"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "pytest",
+        "version": null,
+        "category": "testing"
+      }
+    ],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": "pytest",
+    "lintCommand": "ruff check",
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "scripts",
+      "src",
+      "tests"
+    ],
+    "gitBranches": {
+      "defaultBranch": "master",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "conf": {
+      "path": "conf",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1779793650354,
+      "keyFiles": [
+        "census_schema.yaml",
+        "perturbations_eicu.toml",
+        "perturbations_v1.toml"
+      ]
+    },
+    "ed-consult": {
+      "path": "ed-consult",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1779793650355,
+      "keyFiles": [
+        "SKILL.md"
+      ]
+    },
+    "ed-review": {
+      "path": "ed-review",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1779793650355,
+      "keyFiles": [
+        "SKILL.md"
+      ]
+    },
+    "figures": {
+      "path": "figures",
+      "purpose": null,
+      "fileCount": 20,
+      "lastAccessed": 1779793650356,
+      "keyFiles": [
+        "TABLE_1_provenance.tex",
+        "TABLE_2_variance.tex",
+        "fig1a_audit_flow.pdf",
+        "fig1b_var_ratio_hero.pdf",
+        "fig2_repeated_size_match.pdf"
+      ]
+    },
+    "idea-stage": {
+      "path": "idea-stage",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1779793650357,
+      "keyFiles": [
+        "IDEA_REPORT.md",
+        "LITERATURE_REPORT.md",
+        "MANIFEST.md"
+      ]
+    },
+    "paper": {
+      "path": "paper",
+      "purpose": null,
+      "fileCount": 16,
+      "lastAccessed": 1779793650358,
+      "keyFiles": [
+        "CITATION_AUDIT.json",
+        "CITATION_AUDIT.md",
+        "PAPER_CLAIM_AUDIT.json",
+        "PAPER_CLAIM_AUDIT.md",
+        "PROOF_AUDIT.json"
+      ]
+    },
+    "paper-backup-20260510-103552": {
+      "path": "paper-backup-20260510-103552",
+      "purpose": null,
+      "fileCount": 15,
+      "lastAccessed": 1779793650358,
+      "keyFiles": [
+        "exact_reversals.json",
+        "exact_reversals.md",
+        "figure1_data.csv",
+        "figure3_data.csv",
+        "p4_plausibility_defense.md"
+      ]
+    },
+    "refine-logs": {
+      "path": "refine-logs",
+      "purpose": null,
+      "fileCount": 17,
+      "lastAccessed": 1779793650358,
+      "keyFiles": [
+        "EXPERIMENT_PLAN.md",
+        "EXPERIMENT_TRACKER.md",
+        "FINAL_PROPOSAL.md",
+        "PIPELINE_SUMMARY.md",
+        "PLANNING_GATE.md"
+      ]
+    },
+    "research": {
+      "path": "research",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1779793650359,
+      "keyFiles": []
+    },
+    "research-wiki": {
+      "path": "research-wiki",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1779793650360,
+      "keyFiles": [
+        "gap_map.md",
+        "index.md",
+        "log.md",
+        "query_pack.md"
+      ]
+    },
+    "results": {
+      "path": "results",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1779793650360,
+      "keyFiles": []
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 17,
+      "lastAccessed": 1779793650360,
+      "keyFiles": [
+        "build_paper_tables.py",
+        "exact_reversal_counts.py",
+        "faithful_null.py",
+        "m0_sanity.py",
+        "m1_pilot.py"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1779793650361,
+      "keyFiles": []
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 5,
+      "lastAccessed": 1779793650361,
+      "keyFiles": [
+        "__init__.py",
+        "test_cpl.py",
+        "test_lopo.py",
+        "test_prrr.py",
+        "test_variance.py"
+      ]
+    },
+    "tools": {
+      "path": "tools",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1779793650362,
+      "keyFiles": []
+    },
+    "src/models": {
+      "path": "src/models",
+      "purpose": "Data models",
+      "fileCount": 6,
+      "lastAccessed": 1779793650365,
+      "keyFiles": [
+        "__init__.py",
+        "grud.py",
+        "lgb.py"
+      ]
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}

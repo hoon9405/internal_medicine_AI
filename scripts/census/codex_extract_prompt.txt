@@ -1,0 +1,125 @@
+You are extracting structured cohort/task/baseline metadata from a clinical-ML
+paper for a literature census. The paper may use one or more of {MIMIC-IV,
+MIMIC-III, eICU-CRD, AmsterdamUMCdb, HiRID, NWICU, EHRSHOT}, or it may use a
+different dataset entirely (UK Biobank, CPRD, Cerner, OMOP-CDM site, etc.) — in
+that case set `datasets` to `["other"]` and record the actual name in
+`extraction_notes`.
+
+CRITICAL — OUTPUT FORMAT:
+- Emit EXACTLY one JSON object with the keys shown in the SKELETON below.
+- Do NOT add new top-level keys. Do NOT rename keys.
+- Do NOT wrap in markdown fences. Do NOT add a prose preamble.
+- Do NOT attempt to write files or run shell commands. Just return the JSON.
+- Use `null` when the paper does not state a field. Empty list `[]` is allowed
+  only when the paper explicitly says zero items. Unspecified ≠ empty.
+
+SKELETON (fill in; keep every key):
+{
+  "paper_id": "<arxiv id from header>",
+  "title": "<title from header>",
+  "authors": [],
+  "year": null,
+  "github_url": null,
+  "datasets": [],
+  "cohort": {
+    "first_stay_only": null,
+    "min_los_hours": null,
+    "min_age": null,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": null,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": null,
+    "exclusion_other": null,
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": null,
+    "cohort_construction_note": null
+  },
+  "prediction_tasks": [],
+  "baselines": [],
+  "metrics": [],
+  "split_strategy": "unknown",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": null,
+  "extraction_confidence": "medium",
+  "extraction_notes": null
+}
+
+FIELD-BY-FIELD GUIDANCE:
+
+datasets — values from this controlled vocab:
+  "MIMIC-IV", "MIMIC-III", "eICU", "AmsterdamUMCdb", "HiRID", "NWICU",
+  "EHRSHOT", "other"
+  Use "eICU" for both eICU-CRD and eICU references. If a non-list dataset is
+  used (UK Biobank, CPRD, Cerner), use ["other"] and name it in extraction_notes.
+
+cohort.icu_types — list[str] of unit names OR the string "all" OR null.
+  Examples: ["MICU"], ["MICU","SICU"], ["medical","surgical"], "all"
+  null = paper does not specify which ICUs.
+
+cohort.first_stay_only — true iff the paper says "first ICU stay per patient
+only" or similar. Otherwise false if paper explicitly keeps repeat stays.
+null if unstated.
+
+cohort.exclude_readmissions — true iff readmission encounters are filtered out.
+
+cohort.exclude_ckd_or_prior_renal — true iff prior CKD/ESRD/dialysis patients
+are excluded (relevant to AKI prediction).
+
+cohort.data_density_min_observations — int: minimum vitals/labs observations
+in the prediction window (e.g. "≥4 vitals in first 24h" → 4). null if unstated.
+
+cohort.sample_size_train / sample_size_test / total_stays — integer counts
+after all filtering. Round if paper gives approximate.
+
+prediction_tasks — list of dicts, each with keys:
+  - name           (str, e.g. "AKI 24h")
+  - horizon_hours  (int, hours from prediction time to outcome window; null if unstated)
+  - label_source   (str, e.g. "creatinine KDIGO threshold", "ICD-10 code")
+  - prevalence     (float in [0,1], positive class proportion; null if unstated)
+
+baselines — list of dicts, each with keys:
+  - name    (str)
+  - family  (one of: "linear","tree","rnn","cnn","transformer","mlp","gnn","foundation","other")
+  Family taxonomy:
+    linear      → logistic regression, lasso, elastic net
+    tree        → XGBoost, LightGBM, random forest, GBM
+    rnn         → LSTM, GRU, GRU-D, T-LSTM, BiLSTM
+    cnn         → 1D conv, TCN, ResNet1D
+    transformer → BEHRT, Med-BERT, vanilla Transformer, ClinicalBERT (encoder)
+    mlp         → feed-forward MLP only
+    gnn         → graph neural network
+    foundation  → pretrained-LLM-based clinical model
+    other       → SVM, naive Bayes, novel hybrids
+
+metrics — list[str] from: "AUROC","AUPRC","Brier","ECE","Accuracy","F1",
+  "Sensitivity","Specificity","calibration_slope","APS","other".
+
+split_strategy — exactly one of:
+  "patient-level" → no patient appears in both train and test
+  "stay-level"    → stays randomly split, same patient may straddle
+  "temporal"      → train on early dates, test on later
+  "site-level"    → train on some hospitals/sites, test on held-out (cross-dataset)
+  "unknown"       → paper does not state
+
+n_seeds — number of random seeds used for replicates; null if unstated/single.
+
+external_validation — name of the held-out dataset used for external validation
+(e.g. "eICU" if trained on MIMIC and tested on eICU); null otherwise.
+
+reports_subgroup_performance — true iff paper breaks down performance by race,
+sex, age, insurance, or hospital.
+
+extraction_confidence — your self-rating:
+  "high"   = cohort filters and split strategy explicitly stated
+  "medium" = some fields inferred from context but no contradictions
+  "low"    = field values are mostly inferred or paper is ambiguous
+
+extraction_notes — free-text catch-all for ambiguity, contradictions, or
+when the dataset is not in the controlled vocab.
+
+REMINDER: emit ONLY the JSON object, exactly conforming to the skeleton above.
+
+===PAPER===

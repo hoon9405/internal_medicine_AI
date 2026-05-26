@@ -1,0 +1,40 @@
+% Cohort Perturbation Audits for Public-EHR Predictive Benchmarks
+% Target venue: JAMIA Research and Applications (~4000 words main body, 250 word structured abstract,
+%   up to 6 figures+tables, numeric citations).
+% Generic article class used for the draft; substitute jamia.cls / Oxford journal template at submission.
+\documentclass[11pt]{article}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{times}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[numbers, sort&compress]{natbib}
+% Note: removed `cite` package — natbib handles numeric citations.
+\usepackage{xcolor}
+\hypersetup{colorlinks=true, allcolors=blue!60!black}
+\bibliographystyle{plainnat}
+
+\input{math_commands.tex}
+
+\title{Cohort Perturbation Audits for Public-EHR Predictive Benchmarks: A Diagnostic Instrument for Reproducibility on MIMIC-IV and eICU}
+
+\author{Anonymous Authors}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/0_abstract.tex}
+\input{sections/1_introduction.tex}
+\input{sections/2_background.tex}
+\input{sections/3_methods.tex}
+\input{sections/4_results.tex}
+\input{sections/5_discussion.tex}
+\input{sections/6_conclusion.tex}
+
+\bibliography{references}
+
+\end{document}

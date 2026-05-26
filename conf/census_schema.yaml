@@ -1,0 +1,50 @@
+# Literature Census Phase 1 — Structured Extraction Schema
+# Codex MCP fills these fields from PDF text; null = "not stated in paper".
+#
+# Cohort fields are the audit-relevant axis: each maps to a Cohort Perturbation
+# Library (CPL) dimension we may add in v2 if it varies frequently across papers.
+
+paper_id:                                # arXiv id (e.g. "2310.12345")
+title:                                   # str
+authors: []                              # list[str]
+year:                                    # int
+github_url:                              # str | null
+
+datasets: []                             # list[str], values from {"MIMIC-IV","MIMIC-III","eICU","AmsterdamUMCdb","HiRID","NWICU","EHRSHOT","UK Biobank","CPRD","Cerner","other"}
+
+cohort:
+  first_stay_only:                       # bool | null
+  min_los_hours:                         # int | null
+  min_age:                               # int | null   typical 16/18
+  max_age:                               # int | null
+  icu_types:                             # list[str] | "all" | null  e.g. ["MICU"] or "all"
+  exclude_readmissions:                  # bool | null
+  exclude_ckd_or_prior_renal:            # bool | null
+  data_density_min_observations:         # int | null   "≥N obs in first 24h" style
+  exclusion_other:                       # str | null   free-text catch-all
+  sample_size_train:                     # int | null
+  sample_size_test:                      # int | null
+  total_stays:                           # int | null
+  cohort_construction_note:              # str | null   1-2 sentences in the paper's own framing
+
+prediction_tasks: []                     # list of dicts
+# Each item:
+#   - name:               str   e.g. "AKI 24h"
+#     horizon_hours:      int | null
+#     label_source:       str   e.g. "creatinine threshold KDIGO", "ICD code"
+#     prevalence:         float | null  (positive class proportion if stated)
+
+baselines: []                            # list of dicts
+# Each item:
+#   - name:               str   e.g. "XGBoost", "BEHRT"
+#     family:             str from {"linear","tree","rnn","cnn","transformer","mlp","gnn","foundation","other"}
+
+metrics: []                              # list[str] from {"AUROC","AUPRC","Brier","ECE","Accuracy","F1","Sensitivity","Specificity","calibration_slope","other"}
+
+split_strategy:                          # "patient-level" | "stay-level" | "temporal" | "site-level" | "unknown"
+n_seeds:                                 # int | null
+external_validation:                     # str | null   dataset name used for external validation
+reports_subgroup_performance:            # bool | null  race/sex/insurance breakdowns
+
+extraction_confidence:                   # "high" | "medium" | "low"  Codex self-rates
+extraction_notes:                        # str | null   anything ambiguous or contradictory in the paper

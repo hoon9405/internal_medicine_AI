@@ -1,0 +1,41 @@
+{
+  "paper_id": "2510.24500",
+  "title": "MIMIC-Sepsis: A Curated Benchmark for Modeling and Learning from Sepsis Trajectories in the ICU",
+  "authors": ["Yong Huang", "Zhongqi Yang", "Amir Rahmani"],
+  "year": 2025,
+  "github_url": "https://github.com/yongh7/MIMIC-sepsis",
+  "datasets": ["MIMIC-IV"],
+  "cohort": {
+    "first_stay_only": null,
+    "min_los_hours": null,
+    "min_age": 18,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": null,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": null,
+    "exclusion_other": "Excluded non-sepsis patients, patients with implausible fluid input/output values, and individuals who died shortly after ICU admission.",
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": 35239,
+    "cohort_construction_note": "Adult sepsis cohort derived from MIMIC-IV using Sepsis-3 criteria. Observation window spans 24 hours before to 72 hours after suspected infection onset, with 4-hour resampling and standardized treatment variables."
+  },
+  "prediction_tasks": [
+    {"name": "IHM", "horizon_hours": 6, "label_source": "In-hospital mortality from EHR outcomes", "prevalence": 0.145},
+    {"name": "LOS", "horizon_hours": null, "label_source": "Length of stay from EHR encounter duration", "prevalence": null},
+    {"name": "VR", "horizon_hours": 24, "label_source": "Vasopressor administration records", "prevalence": 0.169},
+    {"name": "SS", "horizon_hours": 24, "label_source": "Septic shock defined from Sepsis-3-based cohort processing", "prevalence": 0.124}
+  ],
+  "baselines": [
+    {"name": "Linear", "family": "linear"},
+    {"name": "LSTM", "family": "rnn"},
+    {"name": "Transformer", "family": "transformer"}
+  ],
+  "metrics": ["AUROC", "AUPRC", "MAE", "RMSE"],
+  "split_strategy": "unknown",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": null,
+  "extraction_confidence": "medium",
+  "extraction_notes": "The paper reports an 80/20 random train/test split but does not specify whether splitting is by patient or stay; train/test sample counts are therefore left null. Total cohort size is reported as 35,239 ICU patients."
+}

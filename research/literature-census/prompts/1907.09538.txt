@@ -1,0 +1,900 @@
+You are extracting structured cohort/task/baseline metadata from a clinical-ML
+paper for a literature census. The paper may use one or more of {MIMIC-IV,
+MIMIC-III, eICU-CRD, AmsterdamUMCdb, HiRID, NWICU, EHRSHOT}, or it may use a
+different dataset entirely (UK Biobank, CPRD, Cerner, OMOP-CDM site, etc.) — in
+that case set `datasets` to `["other"]` and record the actual name in
+`extraction_notes`.
+
+CRITICAL — OUTPUT FORMAT:
+- Emit EXACTLY one JSON object with the keys shown in the SKELETON below.
+- Do NOT add new top-level keys. Do NOT rename keys.
+- Do NOT wrap in markdown fences. Do NOT add a prose preamble.
+- Do NOT attempt to write files or run shell commands. Just return the JSON.
+- Use `null` when the paper does not state a field. Empty list `[]` is allowed
+  only when the paper explicitly says zero items. Unspecified ≠ empty.
+
+SKELETON (fill in; keep every key):
+{
+  "paper_id": "<arxiv id from header>",
+  "title": "<title from header>",
+  "authors": [],
+  "year": null,
+  "github_url": null,
+  "datasets": [],
+  "cohort": {
+    "first_stay_only": null,
+    "min_los_hours": null,
+    "min_age": null,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": null,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": null,
+    "exclusion_other": null,
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": null,
+    "cohort_construction_note": null
+  },
+  "prediction_tasks": [],
+  "baselines": [],
+  "metrics": [],
+  "split_strategy": "unknown",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": null,
+  "extraction_confidence": "medium",
+  "extraction_notes": null
+}
+
+FIELD-BY-FIELD GUIDANCE:
+
+datasets — values from this controlled vocab:
+  "MIMIC-IV", "MIMIC-III", "eICU", "AmsterdamUMCdb", "HiRID", "NWICU",
+  "EHRSHOT", "other"
+  Use "eICU" for both eICU-CRD and eICU references. If a non-list dataset is
+  used (UK Biobank, CPRD, Cerner), use ["other"] and name it in extraction_notes.
+
+cohort.icu_types — list[str] of unit names OR the string "all" OR null.
+  Examples: ["MICU"], ["MICU","SICU"], ["medical","surgical"], "all"
+  null = paper does not specify which ICUs.
+
+cohort.first_stay_only — true iff the paper says "first ICU stay per patient
+only" or similar. Otherwise false if paper explicitly keeps repeat stays.
+null if unstated.
+
+cohort.exclude_readmissions — true iff readmission encounters are filtered out.
+
+cohort.exclude_ckd_or_prior_renal — true iff prior CKD/ESRD/dialysis patients
+are excluded (relevant to AKI prediction).
+
+cohort.data_density_min_observations — int: minimum vitals/labs observations
+in the prediction window (e.g. "≥4 vitals in first 24h" → 4). null if unstated.
+
+cohort.sample_size_train / sample_size_test / total_stays — integer counts
+after all filtering. Round if paper gives approximate.
+
+prediction_tasks — list of dicts, each with keys:
+  - name           (str, e.g. "AKI 24h")
+  - horizon_hours  (int, hours from prediction time to outcome window; null if unstated)
+  - label_source   (str, e.g. "creatinine KDIGO threshold", "ICD-10 code")
+  - prevalence     (float in [0,1], positive class proportion; null if unstated)
+
+baselines — list of dicts, each with keys:
+  - name    (str)
+  - family  (one of: "linear","tree","rnn","cnn","transformer","mlp","gnn","foundation","other")
+  Family taxonomy:
+    linear      → logistic regression, lasso, elastic net
+    tree        → XGBoost, LightGBM, random forest, GBM
+    rnn         → LSTM, GRU, GRU-D, T-LSTM, BiLSTM
+    cnn         → 1D conv, TCN, ResNet1D
+    transformer → BEHRT, Med-BERT, vanilla Transformer, ClinicalBERT (encoder)
+    mlp         → feed-forward MLP only
+    gnn         → graph neural network
+    foundation  → pretrained-LLM-based clinical model
+    other       → SVM, naive Bayes, novel hybrids
+
+metrics — list[str] from: "AUROC","AUPRC","Brier","ECE","Accuracy","F1",
+  "Sensitivity","Specificity","calibration_slope","APS","other".
+
+split_strategy — exactly one of:
+  "patient-level" → no patient appears in both train and test
+  "stay-level"    → stays randomly split, same patient may straddle
+  "temporal"      → train on early dates, test on later
+  "site-level"    → train on some hospitals/sites, test on held-out (cross-dataset)
+  "unknown"       → paper does not state
+
+n_seeds — number of random seeds used for replicates; null if unstated/single.
+
+external_validation — name of the held-out dataset used for external validation
+(e.g. "eICU" if trained on MIMIC and tested on eICU); null otherwise.
+
+reports_subgroup_performance — true iff paper breaks down performance by race,
+sex, age, insurance, or hospital.
+
+extraction_confidence — your self-rating:
+  "high"   = cohort filters and split strategy explicitly stated
+  "medium" = some fields inferred from context but no contradictions
+  "low"    = field values are mostly inferred or paper is ambiguous
+
+extraction_notes — free-text catch-all for ambiguity, contradictions, or
+when the dataset is not in the controlled vocab.
+
+REMINDER: emit ONLY the JSON object, exactly conforming to the skeleton above.
+
+===PAPER===
+arXiv ID: 1907.09538
+Title: (unknown — not in Stage C)
+
+BEHRT: T RANSFORMER FOR ELECTRONIC HEALTH RECORDS
+A PREPRINT
+Yikuan Li
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Oxford, UK
+yikuan.li@georgeinstitute.ox.ac.uk
+Shishir Rao ∗
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Oxford, UK
+shishir.rao@georgeinstitute.ox.ac.uk
+Jose Roberto Ayala Solares
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Abdelaali Hassaine
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Dexter Canoy
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Yajie Zhu
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Kazem Rahimi
+Deep Medicine
+Oxford Martin School
+University of Oxford
+Gholamreza Salimi-Khorshidi
+Deep Medicine
+Oxford Martin School
+University of Oxford
+July 24, 2019
+ABSTRACT
+Today, despite decades of developments in medicine and the growing interest in precision healthcare,
+vast majority of diagnoses happen once patients begin to show noticeable signs of illness. Early
+indication and detection of diseases, however, can provide patients and carers with the chance of early
+intervention, better disease management, and efﬁcient allocation of healthcare resources. The latest
+developments in machine learning (more speciﬁcally, deep learning) provides a great opportunity to
+address this unmet need. In this study, we introduce BEHRT: A deep neural sequence transduction
+model for EHR (electronic health records), capable of multitask prediction and disease trajectory
+mapping. When trained and evaluated on the data from nearly 1.6 million individuals, BEHRT
+shows a striking absolute improvement of 8.0-10.8%, in terms of Average Precision Score, compared
+to the existing state-of-the-art deep EHR models (in terms of average precision, when predicting
+for the onset of 301 conditions). In addition to its superior prediction power, BEHRT provides a
+personalised view of disease trajectories through its attention mechanism; its ﬂexible architecture
+enables it to incorporate multiple heterogeneous concepts (e.g., diagnosis, medication, measurements,
+and more) to improve the accuracy of its predictions; and its (pre-)training results in disease and
+patient representations that can help us get a step closer to interpretable predictions.
+1 Introduction
+The ﬁeld of precision healthcare aims to improve the provision of care through precise and personalised prediction,
+prevention, and intervention.
+In recent years, advances in deep learning (DL) - a subﬁeld of machine learning (ML) - has led to great progress towards
+personalised predictions in cardiovascular medicine, radiology, neurology, dermatology, ophthalmology, and pathology,
+just to name a few. For instance, [1] introduced a DL model that can predict the risk of lung cancer from a patient’s
+tomography images with a striking 94.4% accuracy; [ 2] showed that DL can predict a range of cardiovascular risk
+∗Shishir Rao and Yikuan Li have equally contributed to this work as ﬁrst authors. Shishir Rao is Corresponding Author for this
+work.
+arXiv:1907.09538v1  [cs.LG]  22 Jul 2019
+A PREPRINT - JULY 24, 2019
+factors from just a retinal fundus photograph; and the list continues (more examples can be found in [3] and [4]). A key
+contributing factor to this success, in addition to the developments in DL algorithms, was the massive inﬂux of large
+multimodal biomedical data, including but not limited to, mega cohorts such as UK Biobank [5], and routinely-collected
+health data such as electronic health records (EHR) [6].
+In the recent years, the adoption of EHR systems has greatly increased; percent of hospitals in the US and UK that
+have adopted EHR systems now exceeds 84% and 94%, respectively [7, 8]. As a result, EHR systems of a national
+(and/or a large) medical organisation now are likely to capture data from millions of individuals over many years (or
+decades, sometimes). Each individual’s EHR can link data from many sources (e.g., doctor visits and hospital episodes)
+and hence contain “concepts” such as diagnoses, interventions, lab tests, clinical narratives, and more. Each instance
+of a concept can mean a single or multiple data points; just a single hospitalisation alone, for instance, can generate
+thousands of data points for an individual, whereas a diagnosis can be a single data point (i.e., an ICD code). This
+makes large-scale EHR a uniquely rich source of insight and an unrivalled data for training data-hungry ML models.
+In traditional research on EHR (including the ones using ML), individuals are represented to models as a vector of
+attributes, or "features" [ 9]. This approach relies on experts’ ability to deﬁne the appropriate features, and design the
+model’s structure (i.e., answering questions such as “what are the key features for this prediction?” or, “which features
+should have interactions with one another?”). Recent developments in deep learning, however, provided us with models
+that can learn useful representations (e.g., of individuals, concepts, or an entire record) from raw or minimally-processed
+data, with minimal need for expert guidance. This happens through a sequence of layers, each employing a large
+number of simple linear and nonlinear operations to map their corresponding inputs to a representation; the progress
+from layer to layer, is expected to result in a ﬁnal representation in which the data points form distinguishable patterns.
+As one of the earliest works on applying deep learning to EHR, Liang et al [ 10] showed that deep neural networks
+can outperform SVM and decision tree paired with manual feature engineering, over a number prediction tasks on
+a number of different datasets. In another early work in this space, Tran et al [ 11] proposed the use of restricted
+Boltzmann machines (RBM) for learning a distributed representation of EHR, which was shown to outperform the
+manual feature extraction, when predicting the risk of suicide from individuals’ EHR. In a similar approach, Miotto
+et al [12] employed a stack of denoising autoencoders (SDA) instead of RBM, and showed that it outperforms many
+popular feature extraction and feature transformation approaches (e.g., PCA, ICA and Gaussian mixture models) for
+providing classiﬁers with useful features to predict the onset of a number of diseases from EHR.
+These early works on the application of DL to EHR did not take into account the subtleties of EHR data (e.g., the
+irregularity of the inter-visit intervals, and the temporal order or events, to name a few). In attempt to address this,
+Nguyen et al [13] introduced a convolutional neural network (CNN) model called Deepr (Deep record) for predicting the
+probability of readmission; they treated one’s medical history as a sequence of concepts (e.g., diagnosis and medication)
+and inserted a special word between each pair of consecutive visits to denote the time difference between them. In
+another similar attempt, Choi et al. [14] introduced a shallow recurrent neural network (RNN) model to predict the
+diagnoses and medications that are likely to occur in the subsequent visit. Both these works employed some form of
+embedding to map the non-numeric medical concepts to an algebraic space in which the sequence models can operate.
+One of the improvements that was next introduced to the DL models of EHR aimed to enable them to capture the
+long-term dependencies among events (e.g., key diagnoses such as diabetes can stay a risk factor over a person’s
+life, even decades after their ﬁrst occurrence; certain surgeries may prohibit certain future interventions). Pham et
+al [15] introduced a Long Short-Term Memory (LSTM) architecture with attention mechanism, called DeepCare, which
+outperformed standard ML techniques, LSTM, and plain RNN in tasks such as prediction of the onset of diabetes. In
+a similar development, Choi et al [16] proposed a model based on reverse-time attention mechanism to consolidate
+past inﬂuential visits using an end-to-end RNN model named RETAIN for the prediction of heart failure. RETAIN
+outperformed most of the models at the time of its publication and provided a decent baseline for the medical deep
+learning research [17].
+In this study, given the success of deep sequence models and attention mechanisms in the past DL research for EHR,
+we aim to build on some of the latest developments in deep learning and natural language processing (NLP) – more
+speciﬁcally, Transformer architecture [18] – while taking into account various EHR-speciﬁc challenges, and provide
+improved accuracy for the prediction of future diagnoses. We named our model BEHRT (i.e., BERT for EHR), due to
+architectural similarities that it has with (and our original inspirations that came from) BERT [ 18]; one of the most
+powerful Transformer-based architectures in NLP.
+2
+A PREPRINT - JULY 24, 2019
+2 Materials and Methods
+In this section, after providing an introduction to our EHR data, we will introduce the earlier works that inspired BEHRT,
+as well as the novel features that this new architecture contributes to the ﬁeld.
+2.1 Data
+In this study, we used CPRD (Clinical Practice Research Datalink) [17, 19]; it contains longitudinal primary care data
+from a network of 674 general physician (GP) practices in the UK, which is linked to secondary care (i.e., hospital
+episode statistics, or HES) and other health and administrative databases (e.g., ofﬁce for national statistics’ death
+registration). Around 1 in 10 GP practices (and nearly 7% of the population) in the UK contribute data to CPRD; it
+covers 35 million patients, among whom nearly 10 million are currently registered patients [ 19]. CPRD is broadly
+representative of the population by age, sex, and ethnicity. It has been extensively validated and is considered as the most
+comprehensive longitudinal primary care database [20], with several large-scale epidemiological reports [19, 21, 22]
+adding to its credibility.
+HES, on the other hand, contains data on hospitalisations, outpatient visits, accident and emergency for all admissions
+to National Health Service (NHS) hospitals in England [23]. Approximately 75% of the CPRD GP practices in England
+(58% of all UK CPRD GP practices) participate in patient-level record linkage with HES, which is performed by the
+Health and Social Care Information Centre [ 24]. In this study, we only considered the data from GP practices that
+consented to (and hence have) record linkage with HES. The importance of primary care at the centre of the national
+health system in the UK, the additional linkages, and all the aforementioned properties, make CPRD one of the most
+suitable EHR datasets in the world for data-driven clinical/medical discovery and machine learning.
+2.2 Preprocessing of CPRD
+We start our preprocessing with 8 million patients; we only included patients that are eligible for linkage to HES and
+meet CPRD’s quality standard (i.e., using the ﬂags and time windows that CPRD provides to indicate the quality of
+one’s EHR). Furthermore, to only keep the records that have enough history to be useful for prediction, we only kept
+individuals who have at least 5 visits in their EHR. At the end of this process, we are left with P = 1.6 million patients
+to train and evaluate BEHRT on. More details on the steps we took and the number of patients after each one of them
+can be seen in Fig 1.
+Figure 1: Linkage and ﬁltering of CPRD data. This ﬂow lists all the key steps of our data cleaning and linkage procedure.
+At each step, the number of patients that are included is shown.
+In CPRD, diseases are classiﬁed using Med Code (which can be simply mapped to NHS’s standard Read Code [25])
+and ICD-10 [26] schemes, for primary and hospital care, respectively. In the ICD-10 universe, one can deﬁne diseases
+at the desired level of granularity that is appropriate for the analysis of interest by simply choosing the level of hierarchy
+they want to operate at; for instance, operating ICD-10 chapter level will lead to 22 diseases, while operation at full
+ICD-10 code level will lead to 10,000 diseases. With Med Code, however, such a hierarchy does not exist and hence
+one needs to carry out exhaustive disease review, in order to deﬁne the diseases of interest for a given analysis. To
+alleviate this extra data-processing burden, we ﬁrst mapped Med Codes to Read Codes (using the mapping provided by
+3
+A PREPRINT - JULY 24, 2019
+CPRD) and excluded the procedure codes. After that, we mapped both ICD-10 codes (at level 4) and Read Codes to
+Caliber codes [27], which is an expert checked mapping dictionary from University College London. Eventually, this
+resulted in a total of G = 301 codes for diagnoses. We denote the list of all these diseases as D ={di}G
+i=1, where di
+denotes the ith disease code.
+For each patient p∈{ 1, 2, . . . , P} the medical history consists of a sequence of visits to GP and hospitals; each
+visit can contain concepts such as diagnosis, medications, measurements and more. In this study, however, we are
+only considering the diagnoses; we denote each patient’s EHR as Vp ={v1
+p, v2
+p, v3
+p, . . . ,vnp
+p }, where np denotes the
+number of visits in patient p’s EHR, and vj
+p contains the diagnoses in the jth visit, which can be viewed as a list of
+mj
+p diagnoses (i.e., vj
+p ={d1, . . . , dmj
+p
+}). In order to prepare the data for BEHRT, we order the visits (hence diseases)
+temporally, and introduce a term to denote the start of medical history (i.e., CLS ), and the space between visits (i.e.,
+SEP ), which results in a new sequence, Vp ={CLS, v1
+p, SEP, v2
+p, SEP, . . . , vnp
+p , SEP}, that from now on will be
+how we see/denote each patient’s EHR as. This process is illustrated in Figure 2.
+Figure 2: Preparation of CPRD data for BEHRT. An example patient’s EHR sequence can be seen in (a), which consists
+of 8 visits. In each visit, the record can consist of concepts such as diagnoses, medications and measurements; all these
+values are artiﬁcial and for illustration purposes. For this study, we are only interested in age and diagnoses. Therefore,
+as shown in at the bottom of the ﬁgure, we have taken only the diagnosis and age subset of the record to form the
+necessary sequences. This resulting sequence is what we represent every patient’s EHR as to our modelling process.
+Note that, the visits shown in purple boxes are not going to be represented to the model, due to them lacking diagnoses.
+2.3 BEHRT: A Transformer-based Model for EHR
+In this study, we aim to use a given patient’s past EHR to predict his/her future diagnoses (if any), as a multi-task
+classiﬁcation problem; this will result in a single predictive model that scales across a range of diseases (as opposed
+to needing to train one predictive model per disease). Modelling of EHR sequences requires dealing with four key
+challenges [15]: (C.1) complex and nonlinear interactions among past, present and future concepts; (C.2) long-term
+dependencies among concepts (e.g., diseases occurring early in the history of a patient effecting events far later in
+future); (C.3) difﬁculties of representing multiple heterogeneous concepts of variable sizes and forms to the model; and
+(C.4) the irregular intervals between consecutive visits.
+Similarities between sequences in EHR and natural language led to successful use of techniques such as BoW [12],
+Skip-gram [14], RNN [16], and attention [15, 28] (a la their NLP usage) for learning complex EHR representations in
+the past. In this study, we get our inspiration from the striking success that Transformers [29], and more speciﬁcally, a
+4
+A PREPRINT - JULY 24, 2019
+Transformer-based architecture known as BERT [18]. By depicting diagnoses as words, the content of in each visit as a
+sentence, and a patient’s entire medical history as a document, we facilitate the the use of multi-headed self-attention,
+positional encoding, and masked language models (MLM), for EHR - under a new architecture we call BEHRT.
+We refer readers to the original papers [18, 29] for an exhaustive background description for both Transformer and
+BERT. Figure 3B illustrates BEHRT’s architecture, which is designed to pre-train deep bidirectional representations of
+medical concepts by jointly conditioning on both left and right contexts in all layers. The pre-trained representations
+can be simply employed for a wide range of downstream tasks, e.g., prediction of the next diseases, and disease
+phenomapping. Such bidirectional contextual awareness of BEHRT’s representations is a big advantage when dealing
+with EHR, where due to variabilities in practice of care and/or simply due to random events, the order at which certain
+diseases happen can be reversed, or the time interval between two diagnoses can be shorter or longer than actually
+recorded.
+Figure 3: BEHRT architecture. Using the artiﬁcial data shown in Figure 2, (a) shows how BEHRT sees one’s EHR. In
+addition to diagnosis and age, BEHRT also employs an encoding for event’s positions (shown as POSITION) to help it
+understand each event’s place in the sequence, and a visit separator (shown as SEGMENT) to help it understand the
+start and end of a visit. The combination of all these results is a ﬁnal embedding shown at the bottom of (a), which will
+be the latent contextual representation of one’s EHR at a given visit. Using this pre-trained embedding, BEHRT’s deep
+Transformer-based model – shown in (b) – learns to predict the diseases in one’s future.
+BEHRT, has many structural advantages over many of the previous methods for modelling EHR data. Firstly, we use
+feedforward neural networks to model time sensitive EHR data by examining the various forms of sequential order
+within the data (e.g. age, order of visits) instead of using traditional state-of-the-art RNN and CNN that were explored
+in the past [13, 16]. Recurrent neural networks are known to be notoriously hard to train, due to their exploding and
+vanishing gradient problems [30]; these issues hamper these networks’ ability to learn (particularly, when dealing with
+long sequential data). On the other hand, convolutional neural networks only capture limited amount of information
+with convolutional kernels in the lower layers, and need to expand their receptive ﬁeld though increasing the number of
+layers in a hierarchical architecture. BEHRT’s feedforward structure alleviates the exploding and vanishing gradient
+problems and capture information by considering the full sequence at the same time; a more efﬁcient training through
+learning the data in parallel rather than in sequence (unlike the RNN).
+The embedding layer in BEHRT, as shown in Figure 3, learns the evolution of one’s EHR through a combination of four
+embeddings: disease, "position", age, and "segment". This combination enables BEHRT to deﬁne a representation that
+can capture one’s EHR in as much detail as possible. Disease codes are of course important in informing the model of
+the future state of one’s health. That is, there many common disease trajectories and multi-morbidity patterns [31] that
+knowing one’s past diseases can improve the accuracy of the prediction. Positional encodings are either trainable or
+pre-determined encodings for a position to determine relative position of words in a sequence of words. Pre-determined
+encodings are used in this paper to avoid weak learning of positional embedding caused by imbalanced distribution of
+medical sequence length. Telling the network of a disease’s position, enables it to capture the positional interactions
+among diseases. Given the feed-forward architecture of our network, positional encodings plays a key role in ﬁlling the
+gap resulting from the lack of a recurrent structure that was the most common/successful approach for learning from
+sequences. For BEHRT, we followed the same position encoding rule proposed by [29].
+Age and segment are two embeddings that did not exist in the original BERT implementation for NLP and is unique to
+BEHRT; an attempt to empower it for dealing with the challenges we mentioned earlier. The segment embedding can be
+5
+A PREPRINT - JULY 24, 2019
+either A or B; the purpose of this is to use two trainable vectors to provide extra information for visit separation. Age,
+of course, is known to be a key risk factor in epidemiology. By embedding age and linking it to each visit/diagnosis, not
+only we provide the model with a sense of time (i.e., the time between events, as well as a universal notion of time for
+when things happened that is comparable across patients).
+Through a unique combination of the four aforementioned embeddings, we not only provide the model with disease
+sequences, but also give it with a precise sense of timing of events, and data about the delivery of care. In other words,
+the model has the ability to learn from the diagnosis history, the age at which diagnoses happened and the pattern at
+which the patient was visited. All these, when combined, can provide a picture of one’s health that traditionally we
+might have sought to paint through additional features extracted from EHR data. Of course, we do not advocate for not
+using the full richness of the EHR, however, the complexity of our architecture when paired with simple subset of EHR
+can still provide an accurate prediction of one’s future health. Plus, BEHRT’s ﬂexible architecture enables the use of
+additional concepts, e.g., by simply adding a ﬁfth or sixth (or more) embedding to the existing four.
+2.4 Pre-training BEHRT using MLM
+In EHR, just like language, it is intuitively reasonable to believe that a deep bidirectional model is more powerful
+than either a left-to-right model or the shallow concatenation of a left-to-right and a right-to-left model. Therefore, we
+pre-trained BEHRT using the same approach as the original BERT paper [18], using MLM. That is, we chose 15% of
+the disease words at random, and modiﬁed them according to the following probabilities:
+1. 80% of the times replace them word with [MASK]
+2. 10% of the times replace them with a random disease word
+3. 10% of the times do nothing and keep them unchanged.
+Under this setting, BEHRT does not know which of the disease words are masked, so it stores a contextual representation
+of all of the disease words. Additionally, given the small prevalence of change (i.e., only for 15% of all disease words)
+will not hamper the model’s ability to understand the EHR language. Lastly, the replacement of the disease words acts
+as injected noise into the model; it will distract the model from learning the true left and right context, and instead
+forces the model to ﬁght through the noise and continue learning the overall disease trajectories. The pre-training
+MLM task was evaluated using precision score [ 32], which calculates the ratio of true positive over the number of
+predicted positive samples (precision calculated at a threshold of 0.5). The average is calculated over all labels and over
+all patients.
+2.5 Disease Prediction
+In order to provide a comprehensive evaluation of BEHRT, we assess its learning for three predictive tasks: prediction
+of concepts in the next visit (T1), prediction of the occurrence of diseases in the next 6 months (T2), and prediction
+of the occurrence of diseases in the next 12 months (T3). In order to train our model and assess the goodness of its
+predictions across these tasks, we ﬁrst randomly allocated the patients into three groups of train, validation and test
+(each containing 80%, 10% and 10%, or patients, respectively). To deﬁne the training examples (i.e., input-output pairs)
+for T1, we randomly choose an index j (3 < j < n p) for each patient and form xp ={v1
+p, . . . ,vj
+p} and yp = wj+1,
+as input and output, respectively, where wj+1 is a multi-hot vector of length G, with 1 for diseases that exist in vj+1
+p .
+Note that, for each patient, we have only input-output pair.
+For both T2 and T3, the formation of input and label are slightly modiﬁed. First, patients that do not have 6 or 12
+months (for T2 and T3, respectively) worth of EHR (with or without a visit) after v4
+p will not be included in these
+analyses. Second, j is chosen randomly from (3, n∗), where n∗ denotes the highest index after which there is 6 or 12
+months (for T2 and T3, respectively) worth of EHR (with or without a visit). Lastly, yp = w6m and yp = w12m are
+multi-hot vectors of length G, with 1 for concepts/diseases that exist in the next 6 and 12 months, respectively. As a
+result of this ﬁnal ﬁltering of patients, we had 699K, 391K, and 342K patients for T1, T2, and T3, respectively.
+We denote the model’s prediction for patient p in the aforementioned tasks as y∗
+p, where the ith entry is the model’s
+prediction of that person having di. The evaluation metrics we used to compare ys and y∗s, are area under the ROC
+curve (AUROC) [33] and average precision score (APS) [ 34]; the latter is a weighted mean of precision and recall
+numbers achieved at different thresholds. We calculated the APS and AUROC for each patient ﬁrst, and then averaged
+the resulting APS and AUROC scores across all patients; this average is the key metric, when comparing BEHRT
+with other state-of-the-art architectures in the ﬁeld. The methods we used here for APS and AUROC are described
+in [33, 34].
+6
+A PREPRINT - JULY 24, 2019
+3 Results
+To begin with, we used Bayesian Optimisation [35] to ﬁnd the optimal hyperparameters for the MLM pre-training.
+The main hyperparameters here are the number of layers, the number of attention heads, hidden size, and intermediate
+size. Intermediate size is the size of the neural network layer titled "intermediate layer". This process resulted in an
+optimal architecture with 6 layers, 12 attention heads, intermediate layer size of 512, and hidden size of 288; model’s
+performance in the MLM task described in Section 2.4 was 0.6597 in precision score. Further details can be found in
+Appendix A.
+In order for BEHRT’s numerical processes to be applicable to EHR, we ﬁrst need to map the non-numeric concepts such
+as diagnoses to a vector space (i.e., disease embedding). Therefore, we start the results by showing the performance of
+our pre-training process in embedding the diseases, where we mapped each of the G diseases into a 288-dimensional
+vector. Note that, for evaluating an embedding technique – even in NLP where the literature has a longer history and
+hence is more mature – there is not a single gold standard metric [36]. In this study, our assessment is based on two
+techniques: visual investigation (i.e., in comparison with medical knowledge), and evaluation in a prediction task.
+For the former, we used t-SNE [37] to reduce the dimensionality of the disease vectors to two – results are shown in
+Figure 4. Based on the resulting patterns in lower dimension, we can see that diseases that are known to co-occur and/or
+belong to the same clinical groups, are grouped together.
+Figure 4: Disease Embedding Analysis. In this image we see a graph of disease embeddings projected in two dimensions
+where distance represents closeness of contextual association. Most associations are accepted by medical experts and
+maintain the gender-based divisions in illnesses, among other things. We zoom in and proﬁle four clusters in this plot –
+shown in subﬁgures A-D.
+7
+A PREPRINT - JULY 24, 2019
+A reassuring pattern that can be seen in Figure 4 is the natural stratiﬁcation of gender-speciﬁc diseases. For instance,
+diseases that are unique to women (e.g., Endometriosis, Dysmenorrhea, Menorrhagia, ...) are quite distant from those
+that are unique to men (e.g., Erectile Dysfunction, Primary Malignancy of Prostate, ...). Such patterns seem to suggest
+that our disease embedding built an understanding of the context in which diagnoses happen, and hence infer factors
+such as gender that it is not explicitly fed.
+Furthermore, the colour in Figure 4 represent the original Caliber disease chapters (see the legends in the main subplot).
+As can be seen, natural clusters are formed that in most cases consist of disease of the same chapter (i.e., the same
+colour). Some of these clusters, however, are correlated but not identical to these chapters; for instance, many Eye
+and Adnexa diseases are amongst nervous system diseases and many nervous system disease are also among many
+musculoskeletal diseases. Overall, this map can be seen as diseases’ correspondence to each other based on 1.6 million
+people’s EHR. Overall, it seems to be safe to say that this embedding seems to make sense and hence it passes the
+visual evaluation test.
+Another interesting property of BEHRT is its self-attention mechanism; it gives our model the ability to ﬁnd the
+relationships among events that go beyond temporal/sequence adjacency. This self-attention mechanism is able to
+unearth deeper and more complex relationships between a disease in one visit and other surrounding diagnoses. We
+visualise this self-attention using the approach introduced in [38]; we plot each medical history against itself, and we see
+how each disease relates to others around it in each patient. The results from a couple of example patients are shown in
+Figure 5. Note that, since BEHRT is bidirectional, the self-attention mechanism captures non-temporal/non-directional
+relationships among diseases.
+For patient A for example, the self-attention mechanism has shown strong connections between Rheumatoid Arthritis
+and Enthesopathies and synovial disorders (far in the future of the patient). This is a great example of where attention
+can go beyond recent events and ﬁnd long-range dependencies among diseases. Note that, as described earlier and
+illustrated in Figure 3, the sequence we model is a combination of four embedding (disease, plus age, segment and
+position) that go through layers of transformations to form a latent space abstraction. While in Figure 5 we labeled the
+cells with disease names, a more precise labelling will be diseases in their context (e.g., at a given age).
+BEHRT after the MLM pre-training can be considered a universal EHR feature extractor that with small additional
+training can be employed for a range of downstream tasks. In this work, the downstream task of choice is the
+multi-disease prediction problem that we described in Section 2.5. To train a predictor, we feed the output from
+BEHRT to a single feed-forward classiﬁer layer and train it three separate time for each of the three tasks (T1-T3)
+described in Section 2.5. The evaluation of the model’s performance is shown in Table 1, which demonstrates BEHRT’s
+superior predictive power compared to two of the most successful approaches in the literature (i.e., RETAIN [16] and
+DeepR [12]). We used Bayesian Optimisation to ﬁnd the optimal hyperparameters for RETAIN and Deepr before
+assessing them in terms of APS and AUROC scores. More details on their hyperparameter search and optimisation can
+be found in AppendixA.
+Table 1: Next Visit Prediction Task
+Model Name Next Visit (APS | AUROC) Next 6M (APS | AUROC) Next 12M (APS | AUROC)
+BEHRT 0.462 | 0.954 0.525 | 0.958 0.506 | 0.955
+DeepR 0.360 | 0.942 0.393 | 0.943 0.393 | 0.943
+RETAIN 0.382 | 0.921 0.417 | 0.927 0.413 | 0.928
+Besides comparing the APS, which provides an average view across all patients, all diseases and all thresholds, we are
+also interested in analysing the model’s performance for predicting for each disease. To do so for a given disease di, we
+only considered the ith location in yp and y∗
+p vectors and calculated AUROC and APS scores, as well as occurrence
+ratio for comparison. The results for T2 (or, next 6-months prediction task) is shown in Figure 6. For visual convenience,
+we did not include rare diseases with prevalence of less than 1% in our data. The result shows that the model is able to
+make predictions with relatively high precision and recall for diseases such as Epilepsy (0.016), Primary Malignancy
+Prostate (0.011), Polymyalgia Rheumatica (0.013), Hypo or hyperthyroidism (0.047) and Depression (0.0768). A
+numerical summary of this analysis can be found in be found in Appendix B. Furthermore, a comparison of the general
+APS/AUROC trends across the three models - BEHRT, RETAIN, and Deepr can be found in Appendix C.
+4 Conclusions and Future Works
+In this paper, we introduced a novel deep neural model for EHR called BEHRT, which can be pre-trained on a large
+dataset and then with small ﬁne tuning result in a striking performance in a wide range of downstream tasks. We
+8
+A PREPRINT - JULY 24, 2019
+Figure 5: Disease Self-Attention Analysis. This ﬁgure shows the EHR history (shown chronologically, going down-
+wards) of two patients A and B, each presented as two identical columns for the convenience of association analyses. The
+left side of the column represents the disease of interest and the right column indicates the corresponding associations to
+the highlighted disease on the left. The intensity of the blue on the right column represents the strength of the attention
+score – the stronger the intensity, the stronger the association and hence the stronger the attention score. The attention
+scores are speciﬁcally retrieved from the attention component of the last layer of BEHRT network.
+demonstrated this property of the model by training and testing it on CPRD - one of the largest linked primary care EHR
+systems. Based on our results, BEHRT outperformed all the best deep EHR models in the literature over a range of
+diseases (i.e., in a multi-label diagnoses prediction in near future), by∼8% (absolute improvement) in any given task.
+BEHRT offers a ﬂexible architecture that is capable of capturing more modalities of EHR data. In this paper, we
+designed and tested a BEHRT model that relied on 4 key embeddings - diseases, age, segment and position. Through
+this mix, the model will not only have the ability to learn about the past diseases and their relationships with one another
+(and hence their effect on the next likely disease), but also gain insights about the underlying generating process of EHR;
+we can refer to this as practice of care. In other words, the model will engineer features (i.e., complex representations)
+that are capable of capturing concepts such as "this patient had diseases X and Y at young ages, and suddenly, the
+frequency of visits increased and new diagnoses appeared, which can lead to high chance of the next disease being Z".
+In future works, one can add more to the four concepts we employed and bring medication, tests and interventions to
+the model with minimum architectural changes - only a vector addition in Figure 3.
+Our primary objective in this study was to provide the ﬁeld with an accurate predictive models for the prediction of
+next diseases. However, BEHRT provides multiple byproducts that can be useful on their own and/or as the foundation
+9
+A PREPRINT - JULY 24, 2019
+Figure 6: Disease-wise precision analysis. Each circle in these graphs represents a disease, who and color and size are
+their caliber chapter and prevalence, respectively. Also, in these plots, we show APS and AUROC on the x- and y-axis,
+respectively. Therefore, the further right and higher a disease, the better BEHRT’s job at predicting its occurrence in the
+next 6 months. Subplot A, illustrated the full results, and subplots B and C illustrate the best and worth sections of the
+plot, in terms of BEHRT’s performance.
+preprocessing for the future works. For instance, the disease embeddings resulting from BEHRT can provide a great
+insight to how various diseases are related to each other - it goes beyond simple disease co-occurrence and rather
+learns to score closeness of diseases based on their trajectories in a big population of patients. Furthermore, the disease
+correspondence that results from BEHRT’s attention mechanism has been shown to be a useful tool for illustrating the
+disease trajectories for multi-morbid patients; not only it shows how diseases co-occur, but also it shows the inﬂuence
+of certain disease in the past on future diseases of interest. These correspondences are not strictly temporal but rather
+contextual. As a future work, we aim to provide these attention-visualisation tools to medical researchers to help them
+better understand the contextual meaning of a diagnoses in the midst of other diagnoses of patients. Through this tool,
+medical researchers can even craft medical history timelines based on certain diseases or patterns and in a way, query
+our BEHRT model and visualiser to perhaps uncover novel disease contexts.
+For the future, we wish to make improvements to our model and use ensembles of BEHRTs and variations for better
+predictive power. Furthermore, we also plan to bring in more medical features such as treatment records and more
+demographic information (region, ethnicity, etc). Also, as discussed before, since Caliber consolidates speciﬁc codes
+into 301 disease codes and fails to map many other codes, we wish to look into more stable mappings that preserve the
+comprehensiveness of CPRD and reduce noise in our dataset. In addition to this, we wish to also embark on a deep
+dive of a single disease, perhaps heart failure or hypertension, to use BEHRT’s diagnostic power for speciﬁc disease
+prediction.
+5 Acknowledgements
+This research was funded by the Oxford Martin School (OMS) and supported by the National Institute for Health
+Research (NIHR) Oxford Biomedical Research Centre (BRC). The views expressed are those of the authors and not
+necessarily those of the OMS, the UK National Health Service (NHS), the NIHR or the Department of Health and
+Social Care. This work uses data provided by patients and collected by the NHS as part of their care and support and
+would not have been possible without access to this data. The NIHR recognises and values the role of patient data,
+securely accessed and stored, both in underpinning and leading to improvements in research and care. We also thank
+Wayne Dorrington for his work in creating ﬁgures for this paper (Figure 2 and Figure 3).
+10
+A PREPRINT - JULY 24, 2019
+References
+[1] Diego Ardila, Atilla P Kiraly, Sujeeth Bharadwaj, Bokyung Choi, Joshua J Reicher, Lily Peng, Daniel Tse,
+Mozziyar Etemadi, Wenxing Ye, Greg Corrado, and David P Naidich. End-to-end lung cancer screening with
+three-dimensional deep learning on low-dose chest computed tomography. Nature Medicine, 25(June), 2019.
+[2] Ryan Poplin, Avinash V Varadarajan, Katy Blumer, Yun Liu, Michael V McConnell, Greg S Corrado, Lily Peng,
+and Dale R Webster. Prediction of cardiovascular risk factors from retinal fundus photographs via deep learning.
+Nature Biomedical Engineering, 2(3):158–164, 2018.
+[3] Eric J Topol. human and artiﬁcial intelligence. Nature Medicine, 25(January), 2019.
+[4] Andre Esteva, Alexandre Robicquet, Bharath Ramsundar, V olodymyr Kuleshov, Mark DePristo, Katherine Chou,
+Claire Cui, Greg Corrado, Sebastian Thrun, and Jeff Dean. A guide to deep learning in healthcare. Nature
+medicine, 25(1):24–29, 2019.
+[5] Cathie Sudlow, John Gallacher, Naomi Allen, Valerie Beral, Paul Burton, John Danesh, Paul Downey, Paul Elliott,
+Jane Green, Martin Landray, Bette Liu, Paul Matthews, Giok Ong, Jill Pell, Alan Silman, Alan Young, Tim
+Sprosen, Tim Peakman, and Rory Collins. UK Biobank: An Open Access Resource for Identifying the Causes of
+a Wide Range of Complex Diseases of Middle and Old Age. PLOS Medicine, 12(3):e1001779, 2015.
+[6] Benjamin Shickel, Patrick Tighe, Azra Bihorac, and Parisa Rashidi. Deep EHR: A Survey of Recent Advances
+in Deep Learning Techniques for Electronic Health Record (EHR) Analysis. IEEE Journal of Biomedical and
+Health Informatics, 22(5):1589–1604, 2018.
+[7] O N C Annual Meeting. Electronic Public Health Reporting. None, 2018. Available at: https://www.healthit.
+gov/sites/default/files/2018-12/ElectronicPublicHealthReporting.pdf.
+[8] Sonal Parasrampuria and Jawanna Henry. Hospitals’ Use of Electronic Health Records Data, 2015-2017. ONC
+Data Brief, No. 46, 2019.
+[9] Fatemeh Rahimian, Gholamreza Salimi-Khorshidi, Amir H Payberah, Jenny Tran, Roberto Ayala Solares,
+Francesca Raimondi, Milad Nazarzadeh, Dexter Canoy, and Kazem Rahimi. Predicting the risk of emergency
+admission with machine learning: Development and validation using linked electronic health records. PLoS
+Medicine, 15(11):1–18, 2018.
+[10] Znaonui Liang, Gang Zhang, Jimmy Xiangji Huang, and Qmming Vivian Hu. Deep learning for healthcare decision
+making with EMRs. Proceedings - 2014 IEEE International Conference on Bioinformatics and Biomedicine,
+IEEE BIBM 2014, pages 556–559, 2014.
+[11] Truyen Tran, Tu Dinh Nguyen, Dinh Phung, and Svetha Venkatesh. Learning vector representation of medical
+objects via EMR-driven nonnegative restricted Boltzmann machines (eNRBM).Journal of Biomedical Informatics,
+2015.
+[12] Riccardo Miotto, Li Li, Brian A Kidd, and Joel T Dudley. Deep Patient: An Unsupervised Representation to
+Predict the Future of Patients from the Electronic Health Records. Scientiﬁc Reports, 6(May):1–10, 2016.
+[13] Phuoc Nguyen, Truyen Tran, Nilmini Wickramasinghe, and Svetha Venkatesh. Deepr: A Convolutional Net for
+Medical Records. IEEE Journal of Biomedical and Health Informatics, 21(1):22–30, may 2017.
+[14] Edward Choi, Mohammad Taha Bahadori, Andy Schuetz, Walter F Stewart, and Jimeng Sun. Doctor AI: Predicting
+Clinical Events via Recurrent Neural Networks. JMLR workshop and conference proceedings, 56:301–318, 2016.
+[15] Trang Pham, Truyen Tran, Dinh Phung, and Svetha Venkatesh. DeepCare: A deep dynamic memory model
+for predictive medicine. Lecture Notes in Computer Science (including subseries Lecture Notes in Artiﬁcial
+Intelligence and Lecture Notes in Bioinformatics), 9652 LNAI(i):30–41, 2016.
+[16] Edward Choi, Mohammad Taha Bahadori, Joshua A. Kulas, Andy Schuetz, Walter F. Stewart, and Jimeng Sun.
+RETAIN: An Interpretable Predictive Model for Healthcare using Reverse Time Attention Mechanism. arxiv,
+2016.
+[17] Jose Roberto Ayala Solares, Francesca Elisa Diletta Raimondi, Yajie Zhu, Fatemeh Rahimian, Dexter Canoy,
+Jenny Tran, Ana Catarina Pinho Gomes, Amir Payberah, Mariagrazia Zottoli, Milad Nazarzadeh, Nathalie Conrad,
+Kazem Rahimi, and Gholamreza Salimi-Khorshidi. Deep Learning for Electronic Health Records: A Comparative
+Review of Multiple Deep Neural Architectures. preprint, page 57, 2019.
+[18] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of Deep Bidirectional
+Transformers for Language Understanding. arxiv, 2018.
+[19] Emily Herrett, Arlene M Gallagher, Krishnan Bhaskaran, Harriet Forbes, Rohini Mathur, Tjeerd Van Staa, and
+Liam Smeeth. Data Resource Proﬁle: Clinical Practice Research Datalink (CPRD). International Journal of
+Epidemiology, 44(3):827–836, 2015.
+11
+A PREPRINT - JULY 24, 2019
+[20] T Walley and A Mantgani. The uk general practice research database. The Lancet, 350(9084):1097 – 1099, 1997.
+[21] Connor A Emdin, Simon G Anderson, Thomas Callender, Nathalie Conrad, Gholamreza Salimi-Khorshidi, Hamid
+Mohseni, Mark Woodward, and Kazem Rahimi. Usual blood pressure, peripheral arterial disease, and vascular
+risk: Cohort study of 4.2 million adults. BMJ (Online), 2015.
+[22] Connor A. Emdin, Simon G. Anderson, Gholamreza Salimi-Khorshidi, Mark Woodward, Stephen MacMahon,
+Terrence Dwyer, and Kazem Rahimi. Usual blood pressure, atrial ﬁbrillation and vascular risk: Evidence from 4.3
+million adults. International Journal of Epidemiology, 2017.
+[23] F. Lee, H. R.S. Patel, and M. Emberton. The ’top 10’ urological procedures: A study of hospital episodes statistics
+1998-99. BJU International, 2002.
+[24] Hamid Mohseni, Amit Kiran, Reza Khorshidi, and Kazem Rahimi. Inﬂuenza vaccination and risk of hospitalization
+in patients with heart failure: A self-controlled case series study. European Heart Journal, 2017.
+[25] NHS. Read Codes. Available at: https://digital.nhs.uk/services/
+terminology-and-classifications/read-codes .
+[26] WHO. ICD-10 online versions. Available at https://icd.who.int/browse10/2016/e.
+[27] Valerie Kuan, Spiros Denaxas, Arturo Gonzalez-izquierdo, Kenan Direk, Osman Bhatti, Shanaz Husain, Shailen
+Sutaria, Melanie Hingorani, Dorothea Nitsch, Constantinos A Parisinos, R Thomas Lumbers, Rohini Mathur,
+Reecha Sofat, Juan P Casas, Ian C K Wong, and Harry Hemingway. Articles A chronological map of 308 physical
+and mental health conditions from 4 million individuals in the English National Health Service. The Lancet
+Digital Health, 1(2):e63–e77, 2019.
+[28] Kyunghyun Cho. Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Transla-
+tion. arxiv, 2013.
+[29] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and
+Illia Polosukhin. Attention Is All You Need. arXiv:1706.03762 [cs], apr 2017.
+[30] Razvan Pascanu, Tomas Mikolov, and Yoshua Bengio. On the difﬁculty of training Recurrent Neural Networks.
+arxiv, 2012.
+[31] The Academy of Medical Sciences. Multimorbidity: a priority for global health research. The Academy of Medical
+Sciences, pages 1–127, 2018.
+[32] David M W Powers. Evaluation : From Precision , Recall and F-Factor to ROC , Informedness , Markedness &
+Correlation. arxiv, 2007.
+[33] Tom Fawcett. An introduction to ROC analysis. Pattern Recognition Letters, 2006.
+[34] Mu Zhu. Recall, precision and average precision. Department of Statistics and Actuarial Science, . . ., 2004.
+[35] Ryan Snoek, Jasper; Larochelle, Hugo; Adams. Practical Bayesian Optimization of Machine Learning Algorithms.
+NIPS, 2(12):e540, 2017.
+[36] Bin Wang, Student Member, Angela Wang, Fenxiao Chen, Student Member, Yuncheng Wang, and C Jay Kuo.
+Evaluating Word Embedding Models : Methods and Experimental Results. arxiv, pages 1–13, 2019.
+[37] Laurens Van Der Maaten and Geoffrey Hinton. Visualizing Data using t-SNE. JMLR, 9:2579–2605, 2008.
+[38] Jesse Vig. Visualizing Attention in Transformer-Based Language Representation Models. arxiv, pages 2–7, 2019.
+12
+A PREPRINT - JULY 24, 2019
+A Hyperparameter Tuning
+We show the hyperparameter tuning results here in the following section. In Table 2, we show the results of the MLM
+training hyperparameter tuning process. We performed Bayesian Optimization to retrieve optimal parameters for the
+model.
+In the following sections, we also perform hyperparameter searches for the Deepr (Table 3) and RETAIN (Table 4)
+models to ensure proper comparison of model performance between BEHRT and the aforementioned models.
+Table 2: MLM Hyperparameter Tuning
+Iteration Hidden Size Layers Attention Heads Intermediate Size Precision
+1 216 3 6 256 0.6191
+2 288 9 12 512 0.6399
+3 216 3 12 512 0.6175
+4 432 3 18 512 0.6397
+5 288 6 6 784 0.6380
+6 216 6 18 512 0.6262
+7 288 3 18 512 0.6292
+8 432 3 6 784 0.6426
+9 288 6 12 512 0.6356
+10 288 3 12 256 0.6283
+11 432 9 18 512 0.6466
+12 576 9 6 1024 0.6538
+13 432 3 18 1024 0.6411
+14 432 9 6 1024 0.6508
+15 576 6 6 256 0.6503
+16 576 6 12 256 0.6510
+17 360 9 18 512 0.6404
+18 576 9 6 512 0.6513
+19 288 6 6 512 0.6363
+20 288 3 6 512 0.6297
+21 288 6 12 512 0.6597
+22 576 3 12 512 0.6487
+23 360 6 6 784 0.6412
+24 432 9 6 512 0.6497
+25 360 6 12 512 0.6423
+13
+A PREPRINT - JULY 24, 2019
+Table 3: Deepr Best Model - Subsequent Visit Prediction Task
+Iteration Filters Kernel
+Size
+FC I FC II FC III Dropout
+I
+Dropout
+II
+Dropout
+III
+Learning
+Rate
+Average Precision
+1 37 7 10 46 28 0.4139 0.4997 0.3718 0.0004 0.2599
+2 24 5 28 19 13 0.4936 0.1722 0.4643 0.0062 0.2319
+3 17 7 16 48 40 0.2250 0.3945 0.3264 0.0310 0.1815
+4 33 7 6 10 25 0.1602 0.4476 0.3544 0.0026 0.2640
+5 32 7 4 30 32 0.3714 0.3382 0.3573 0.0353 0.2005
+6 13 4 50 17 47 0.3424 0.1830 0.3056 0.0008 0.3274
+7 12 3 3 6 43 0.4201 0.2387 0.3884 0.0123 0.2112
+8 30 7 16 26 41 0.2055 0.3343 0.1541 0.0011 0.3256
+9 35 5 50 24 25 0.1567 0.4056 0.1329 0.0004 0.3433
+10 41 7 9 35 19 0.4885 0.3548 0.3080 0.0004 0.2343
+11 4 4 33 12 39 0.1811 0.1251 0.1066 0.0010 0.3051
+12 48 4 36 45 37 0.2143 0.3486 0.1222 0.0015 0.3504
+13 36 3 39 10 48 0.1992 0.4164 0.1183 0.0050 0.3291
+14 45 4 44 40 26 0.2329 0.2900 0.1280 0.0903 0.0042
+15 40 4 35 48 11 0.1600 0.4704 0.1211 0.0019 0.3125
+16 49 3 47 41 40 0.1002 0.2541 0.1284 0.0019 0.3588
+17 47 3 50 47 12 0.2519 0.2125 0.1668 0.0005 0.2988
+18 47 3 37 35 50 0.1059 0.4225 0.1120 0.0034 0.3487
+19 47 4 48 34 39 0.2177 0.3607 0.1301 0.0016 0.3567
+20 46 3 46 45 43 0.2007 0.1609 0.1196 0.0044 0.3356
+Table 4: RETAIN Best Model - Subsequent Visit Prediction Task
+Iteration Embedding Size Recurrent Size Dropout Em-
+bedding
+Dropout Con-
+text
+L2 Average Precision
+1 142 90 0.3846 0.0224 0.0891 0.1822
+2 124 43 0.3922 0.0382 0.0003 0.1815
+3 173 90 0.3929 0.2238 0.0014 0.3479
+4 145 91 0.4117 0.0404 0.0102 0.2049
+5 153 92 0.4569 0.0642 0.0116 0.2049
+6 120 37 0.4335 0.4017 0.0728 0.1815
+7 180 102 0.3567 0.3307 0.0039 0.2469
+8 195 38 0.3805 0.2711 0.0010 0.3740
+9 165 119 0.4969 0.1964 0.0047 0.2292
+10 174 92 0.3862 0.2078 0.0019 0.3329
+11 145 110 0.3928 0.1926 0.0891 0.1813
+12 195 83 0.4418 0.4787 0.0011 0.3543
+13 187 110 0.3456 0.2083 0.0123 0.2122
+14 144 80 0.3717 0.0932 0.0032 0.3038
+15 193 68 0.4528 0.3950 0.0022 0.3280
+16 198 45 0.4344 0.3324 0.0442 0.1828
+17 145 64 0.4213 0.1950 0.0626 0.1813
+18 171 116 0.4166 0.4950 0.0028 0.3197
+19 186 38 0.4062 0.4916 0.0011 0.3309
+20 136 54 0.3503 0.1678 0.0067 0.2162
+14
+A PREPRINT - JULY 24, 2019
+B Disease-wise Model Performance
+Here we show Disease-wide BEHRT performance in terms of AUROC and APS. We have displayed codes with an
+occurrence ratio of 0.01 at the least. And detailed below is the description of the Caliber code and the chapter along
+with the APS/AUROC.
+Table 5: Diseases Prediction Performance
+Caliber APS AUROC Description Ratio Caliber Chapter
+92 0.066765 0.723828 Gastritis and duodenitis 0.011198 Diseases of the digestive system
+66 0.108185 0.797633 Diaphragmatic hernia 0.011490 Diseases of the digestive system
+100 0.118093 0.742646 Hearing loss 0.021964 Diseases of the ear and mastoid
+process
+273 0.132567 0.773249 Spondylosis 0.013459 Diseases of the musculoskeletal
+system and connective tissue
+189 0.142594 0.844596 Pleural effusion 0.010229 Diseases of the respiratory sys-
+tem
+172 0.162186 0.798654 Other anaemias 0.023303 Diseases of the blood and blood-
+forming organs and certain disor-
+ders involving the immune mech-
+anism
+29 0.163355 0.822707 Bacterial Diseases (excl TB) 0.023979 Certain infectious and parasitic
+diseases
+130 0.167457 0.804545 Iron deﬁciency anaemia 0.020780 Diseases of the blood and blood-
+forming organs and certain disor-
+ders involving the immune mech-
+anism
+295 0.169674 0.836610 Urinary Tract Infections 0.022534 Diseases of the genitourinary
+system
+69 0.170852 0.811759 Diverticular disease of intestine
+(acute and chronic)
+0.015966 Diseases of the digestive system
+8 0.177170 0.810068 Allergic and chronic rhinitis 0.023241 Diseases of the respiratory sys-
+tem
+170 0.181182 0.847938 Osteoporosis 0.013982 Diseases of the musculoskeletal
+system and connective tissue
+71 0.184000 0.790655 Dyslipidaemia 0.026010 Endocrine, nutritional and
+metabolic diseases
+168 0.184629 0.799592 Oesophagitis and oesophageal
+ulcer
+0.022426 Diseases of the digestive system
+217 0.203218 0.855593 Primary Malignancy Other Skin
+and subcutaneous tissue
+0.012013 Neoplasms
+93 0.206455 0.776367 Gastro-oesophageal reﬂux dis-
+ease
+0.026271 Diseases of the digestive system
+290 0.208524 0.814481 Type 1 Diabetes Mellitus, Type 2
+Diabetes Mellitus, and Diabetes
+Mellitus – other or not speciﬁed
+0.021226 Endocrine, nutritional and
+metabolic diseases
+3 0.219637 0.869366 Actinic keratosis 0.012490 Diseases of the skin and subcu-
+taneous tissue
+131 0.220017 0.874319 Irritable bowel syndrome 0.011182 Diseases of the digestive system
+294 0.223863 0.824114 Urinary Incontinence 0.020057 Diseases of the genitourinary
+system
+169 0.234444 0.785766 Osteoarthritis (excl spine) 0.043714 Diseases of the musculoskeletal
+system and connective tissue
+176 0.245906 0.834062 Other or unspeciﬁed infectious
+organisms
+0.030963 Diseases of the respiratory sys-
+tem
+95 0.249208 0.894444 Glaucoma 0.011367 Diseases of the eye and adnexa
+109 0.250573 0.885547 Hyperplasia of prostate 0.020842 Diseases of the genitourinary
+system
+15
+A PREPRINT - JULY 24, 2019
+Table 5: Diseases Prediction Performance
+Caliber APS AUROC Description Ratio Caliber Chapter
+184 0.264687 0.879325 Peripheral arterial disease 0.010951 Diseases of the circulatory sys-
+tem
+79 0.265863 0.762939 Enthesopathies & synovial disor-
+ders
+0.047036 Diseases of the musculoskeletal
+system and connective tissue
+81 0.267187 0.905812 Erectile dysfunction 0.017873 Mental and behavioural disor-
+ders
+140 0.268504 0.867094 Lower Respiratory Tract Infec-
+tions
+0.023518 Certain infectious and parasitic
+diseases
+63 0.271027 0.753816 Dermatitis
+(atopc/contact/other/unspeciﬁed)
+0.049051 Diseases of the skin and subcu-
+taneous tissue
+142 0.292598 0.893802 Macular degeneration 0.010752 Diseases of the eye and adnexa
+274 0.296798 0.889236 Stable Angina 0.032039 Diseases of the circulatory sys-
+tem
+57 0.301041 0.900088 Coronary heart disease not oth-
+erwise speciﬁed
+0.035177 Diseases of the circulatory sys-
+tem
+275 0.307238 0.911618 Stroke Not otherwise speciﬁed
+(NOS)
+0.023395 Diseases of the nervous system
+45 0.319433 0.863447 Cataract 0.042099 Diseases of the eye and adnexa
+1 0.319972 0.845171 Abdominal Hernia 0.019180 Diseases of the digestive system
+44 0.325143 0.843480 Carpal tunnel syndrome 0.012013 Diseases of the nervous system
+101 0.334902 0.912117 Heart failure 0.024918 Diseases of the circulatory sys-
+tem
+164 0.335131 0.879670 Obesity 0.017442 Endocrine, nutritional and
+metabolic diseases
+22 0.348523 0.885055 Asthma 0.026133 Diseases of the respiratory sys-
+tem
+97 0.349361 0.882694 Gout 0.018058 Diseases of the musculoskeletal
+system and connective tissue
+65 0.350132 0.942604 Diabetic ophthalmic complica-
+tions
+0.018919 Endocrine, nutritional and
+metabolic diseases
+147 0.368465 0.911541 Migraine 0.012028 Diseases of the nervous system
+229 0.398842 0.904686 Psoriasis 0.011751 Diseases of the musculoskeletal
+system and connective tissue
+17 0.410899 0.858498 Anxiety disorders 0.041914 Mental and behavioural disor-
+ders
+146 0.433645 0.969406 Menorrhagia and polymenor-
+rhoea
+0.015504 Diseases of the genitourinary
+system
+113 0.489456 0.905032 Hypo or hyperthyroidism 0.047897 Endocrine, nutritional and
+metabolic diseases
+302 0.491672 0.855823 Vitamin B12 deﬁciency anaemia 0.014489 Diseases of the blood and blood-
+forming organs and certain disor-
+ders involving the immune mech-
+anism
+51 0.501496 0.923082 Chronic obstructive pulmonary
+disease (COPD)
+0.036869 Diseases of the respiratory sys-
+tem
+23 0.514881 0.901268 Atrial Fibrillation and ﬂutter 0.077629 Diseases of the circulatory sys-
+tem
+110 0.531597 0.819527 Hypertension 0.200618 Diseases of the circulatory sys-
+tem
+61 0.542223 0.950442 Dementia 0.024656 Mental and behavioural disor-
+ders
+62 0.553561 0.877904 Depression 0.076876 Mental and behavioural disor-
+ders
+85 0.573880 0.934049 Female genital prolapse 0.015781 Diseases of the genitourinary
+system
+220 0.575574 0.964776 Primary Malignancy Prostate 0.011844 Neoplasms
+16
+A PREPRINT - JULY 24, 2019
+Table 5: Diseases Prediction Performance
+Caliber APS AUROC Description Ratio Caliber Chapter
+6 0.583305 0.952656 Alcohol Problems 0.014535 Mental and behavioural disor-
+ders
+194 0.647243 0.955062 Polymyalgia Rheumatica 0.013213 Diseases of the musculoskeletal
+system and connective tissue
+80 0.648763 0.977907 Epilepsy 0.016104 Diseases of the nervous system
+C Comparison of APS/AUROC across Models
+In Figure 7, we see the general trend of the three models. BEHRT’s predictions remain in the upper right quadrant of
+the graph (for the most part) denoting higher APS/AUROC than the other two models.
+Figure 7: Disease-wise precision comparison for BEHRT, Deepr and RETAIN, all models trained on same dataset and
+trained on the same task (next 6 months), each point represents the precision/AUROC of one disease on corresponding
+model.
+17

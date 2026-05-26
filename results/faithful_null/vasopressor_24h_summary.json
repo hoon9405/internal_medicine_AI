@@ -1,0 +1,16 @@
+{
+  "task": "vasopressor_24h",
+  "n_null_samples": 1000,
+  "n_perts_per_draw": 7,
+  "default_perturbation": "P1",
+  "target_test_size": 13228,
+  "observed_prrr": 0.1111111111111111,
+  "null_mean": 0.0,
+  "null_std": 0.0,
+  "null_5th": 0.0,
+  "null_50th": 0.0,
+  "null_95th": 0.0,
+  "null_99th": 0.0,
+  "empirical_p_value": 0.0,
+  "h2_supported": true
+}

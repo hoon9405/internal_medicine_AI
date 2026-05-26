@@ -1,0 +1,1181 @@
+You are extracting structured cohort/task/baseline metadata from a clinical-ML
+paper for a literature census. The paper may use one or more of {MIMIC-IV,
+MIMIC-III, eICU-CRD, AmsterdamUMCdb, HiRID, NWICU, EHRSHOT}, or it may use a
+different dataset entirely (UK Biobank, CPRD, Cerner, OMOP-CDM site, etc.) — in
+that case set `datasets` to `["other"]` and record the actual name in
+`extraction_notes`.
+
+CRITICAL — OUTPUT FORMAT:
+- Emit EXACTLY one JSON object with the keys shown in the SKELETON below.
+- Do NOT add new top-level keys. Do NOT rename keys.
+- Do NOT wrap in markdown fences. Do NOT add a prose preamble.
+- Do NOT attempt to write files or run shell commands. Just return the JSON.
+- Use `null` when the paper does not state a field. Empty list `[]` is allowed
+  only when the paper explicitly says zero items. Unspecified ≠ empty.
+
+SKELETON (fill in; keep every key):
+{
+  "paper_id": "<arxiv id from header>",
+  "title": "<title from header>",
+  "authors": [],
+  "year": null,
+  "github_url": null,
+  "datasets": [],
+  "cohort": {
+    "first_stay_only": null,
+    "min_los_hours": null,
+    "min_age": null,
+    "max_age": null,
+    "icu_types": null,
+    "exclude_readmissions": null,
+    "exclude_ckd_or_prior_renal": null,
+    "data_density_min_observations": null,
+    "exclusion_other": null,
+    "sample_size_train": null,
+    "sample_size_test": null,
+    "total_stays": null,
+    "cohort_construction_note": null
+  },
+  "prediction_tasks": [],
+  "baselines": [],
+  "metrics": [],
+  "split_strategy": "unknown",
+  "n_seeds": null,
+  "external_validation": null,
+  "reports_subgroup_performance": null,
+  "extraction_confidence": "medium",
+  "extraction_notes": null
+}
+
+FIELD-BY-FIELD GUIDANCE:
+
+datasets — values from this controlled vocab:
+  "MIMIC-IV", "MIMIC-III", "eICU", "AmsterdamUMCdb", "HiRID", "NWICU",
+  "EHRSHOT", "other"
+  Use "eICU" for both eICU-CRD and eICU references. If a non-list dataset is
+  used (UK Biobank, CPRD, Cerner), use ["other"] and name it in extraction_notes.
+
+cohort.icu_types — list[str] of unit names OR the string "all" OR null.
+  Examples: ["MICU"], ["MICU","SICU"], ["medical","surgical"], "all"
+  null = paper does not specify which ICUs.
+
+cohort.first_stay_only — true iff the paper says "first ICU stay per patient
+only" or similar. Otherwise false if paper explicitly keeps repeat stays.
+null if unstated.
+
+cohort.exclude_readmissions — true iff readmission encounters are filtered out.
+
+cohort.exclude_ckd_or_prior_renal — true iff prior CKD/ESRD/dialysis patients
+are excluded (relevant to AKI prediction).
+
+cohort.data_density_min_observations — int: minimum vitals/labs observations
+in the prediction window (e.g. "≥4 vitals in first 24h" → 4). null if unstated.
+
+cohort.sample_size_train / sample_size_test / total_stays — integer counts
+after all filtering. Round if paper gives approximate.
+
+prediction_tasks — list of dicts, each with keys:
+  - name           (str, e.g. "AKI 24h")
+  - horizon_hours  (int, hours from prediction time to outcome window; null if unstated)
+  - label_source   (str, e.g. "creatinine KDIGO threshold", "ICD-10 code")
+  - prevalence     (float in [0,1], positive class proportion; null if unstated)
+
+baselines — list of dicts, each with keys:
+  - name    (str)
+  - family  (one of: "linear","tree","rnn","cnn","transformer","mlp","gnn","foundation","other")
+  Family taxonomy:
+    linear      → logistic regression, lasso, elastic net
+    tree        → XGBoost, LightGBM, random forest, GBM
+    rnn         → LSTM, GRU, GRU-D, T-LSTM, BiLSTM
+    cnn         → 1D conv, TCN, ResNet1D
+    transformer → BEHRT, Med-BERT, vanilla Transformer, ClinicalBERT (encoder)
+    mlp         → feed-forward MLP only
+    gnn         → graph neural network
+    foundation  → pretrained-LLM-based clinical model
+    other       → SVM, naive Bayes, novel hybrids
+
+metrics — list[str] from: "AUROC","AUPRC","Brier","ECE","Accuracy","F1",
+  "Sensitivity","Specificity","calibration_slope","APS","other".
+
+split_strategy — exactly one of:
+  "patient-level" → no patient appears in both train and test
+  "stay-level"    → stays randomly split, same patient may straddle
+  "temporal"      → train on early dates, test on later
+  "site-level"    → train on some hospitals/sites, test on held-out (cross-dataset)
+  "unknown"       → paper does not state
+
+n_seeds — number of random seeds used for replicates; null if unstated/single.
+
+external_validation — name of the held-out dataset used for external validation
+(e.g. "eICU" if trained on MIMIC and tested on eICU); null otherwise.
+
+reports_subgroup_performance — true iff paper breaks down performance by race,
+sex, age, insurance, or hospital.
+
+extraction_confidence — your self-rating:
+  "high"   = cohort filters and split strategy explicitly stated
+  "medium" = some fields inferred from context but no contradictions
+  "low"    = field values are mostly inferred or paper is ambiguous
+
+extraction_notes — free-text catch-all for ambiguity, contradictions, or
+when the dataset is not in the controlled vocab.
+
+REMINDER: emit ONLY the JSON object, exactly conforming to the skeleton above.
+
+===PAPER===
+arXiv ID: 2306.05109
+Title: Yet Another ICU Benchmark: A Flexible Multi-Center Framework for Clinical ML
+
+Published as a conference paper at ICLR 2024
+YET ANOTHER ICU B ENCHMARK : A F LEXIBLE
+MULTI-C ENTER FRAMEWORK FOR CLINICAL ML
+Robin van de Water1 ∗ Hendrik Schmidt1 Paul Elbers2
+Patrick Thoral2 Bert Arnrich1 Patrick Rockenschaub3
+1Hasso Plattner Institute, University of Potsdam, Germany
+2Amsterdam UMC, Vrije Universiteit, Amsterdam, The Netherlands
+3Lab for AI in Medicine, Charité - Universitätsmedizin Berlin, Germany
+ABSTRACT
+Medical applications of machine learning (ML) have experienced a surge in pop-
+ularity in recent years. The intensive care unit (ICU) is a natural habitat for ML
+given the abundance of available data from electronic health records. Models have
+been proposed to address numerous ICU prediction tasks like the early detection
+of complications. While authors frequently report state-of-the-art performance,
+it is challenging to verify claims of superiority. Datasets and code are often not
+published, and cohort definitions, preprocessing pipelines, and training setups
+are difficult to reproduce. This work introduces Y et Another ICU Benchmark
+(Y AIB), a modular framework that allows researchers to define reproducible and
+comparable clinical ML experiments; we offer an end-to-end solution from cohort
+definition to model evaluation. The framework natively supports most open-access
+ICU datasets (MIMIC III/IV , eICU, HiRID, AUMCdb) and is easily adaptable
+to future and custom ICU datasets. Combined with a transparent preprocessing
+pipeline and extensible training code for multiple ML and deep learning models,
+Y AIBenables unified model development, transfer, and evaluation. Our benchmark
+comes with five predefined established prediction tasks (mortality, acute kidney
+injury, sepsis, kidney function, and length of stay) developed in collaboration with
+clinicians. Adding further tasks is straightforward by design. Using Y AIB, we
+demonstrate that the choice of dataset, cohort definition, and preprocessing have
+a major impact on the prediction performance, often more so than model class,
+indicating an urgent need for Y AIBas a holistic benchmarking tool. We provide
+our work to the clinical ML community to accelerate method development and
+enable real-world implementations.
+Software Repository: https://github.com/rvandewater/YAIB
+1 I NTRODUCTION
+The intensive care unit (ICU) has long been a focus for research into data-driven decision support,
+owing to the impact of medical decisions as well as the breadth and depth of data collected in this
+setting (Johnson et al., 2017). The COVID-19 pandemic confirmed the need for reliable machine
+learning (ML)-based clinical decision support that can alert healthcare professionals to worsening
+patient states, help them make a clinical diagnosis, or recommend treatment (Medic et al., 2019).
+Despite a steep increase in the number of published ICU prediction models (Shillan et al., 2019),
+hardly any have made their way into clinical practice (Eini-Porat et al., 2022; Fleuren et al., 2020b).
+A major obstacle to translation is an ongoing lack of comparability and reproducibility (Johnson et al.,
+2017). By using custom datasets and definitions, preprocessing pipelines, and evaluation schemes,
+the benefits of novel models are conflated with differences between patient case mix, task definitions,
+and cohort selection (Sarwar et al., 2023; Kelly et al., 2019). Reviewing models for early prediction
+of sepsis, for example, Moor et al. (2021b) found that the definition of sepsis, the time of prediction,
+and the available features differed substantially between the 22 included studies; similar results
+were found in an earlier review (Fleuren et al., 2020a). Even among studies from the same research
+∗Corresponding author email: robin.vandewater@hpi.de
+1
+arXiv:2306.05109v4  [cs.LG]  19 Mar 2024
+Published as a conference paper at ICLR 2024
+group (Hyland, 2020; Yèche et al., 2022), cohort definitions may vary substantially, precluding a
+meaningful comparison. Inconsistencies in imputation and feature extraction further complicate an
+objective evaluation of research progress.
+The increasing availability of open-access ICU datasets is a first, important step towards urgently
+needed model comparability (Sauer et al., 2022a). However, models derived from the same dataset
+may still vary considerably in their analytical setup. Earlier work has therefore created benchmarks
+that establish a single pipeline for preprocessing and modeling (Yèche et al., 2022; Harutyunyan
+et al., 2019). These benchmarks are hard-coded for a given dataset, following proprietary formats
+and supporting a limited, fixed set of tasks. Extending an existing benchmark to include new datasets
+or tasks requires changes to the benchmark’s — often lightly documented — source code. Despite
+the existence of multiple benchmarks, new models are therefore rarely evaluated on more than one
+dataset or do not use any benchmark (Shillan et al., 2019).
+We address this gap by providing Y et Another ICU Benchmark (Y AIB) as a modular multi-dataset
+framework specifically designed for extensibility. Building on recent work to harmonize ICU
+data (Bennett et al., 2023) (i.e., match time-scale, clinical definitions, and units across datasets),
+we standardize the entire modeling workflow from the definition of clinical concepts (a medical
+abstraction to facilitate patient care) and data extraction to model fitting and evaluation across
+several established open-source ICU datasets (Sauer et al., 2022a). We provide a predefined set of
+common prediction tasks, developed in collaboration with clinical intensivists, that can be easily
+extended to fit user needs. Our benchmark, by default, provides endpoint prediction for ICU mortality,
+sepsis (Singer et al., 2016), acute kidney injury (AKI) (KDIGO, 2012), kidney function (KF), and
+length of stay (LoS). With this work, we aim to (1) dramatically reduce the overhead of developing
+new ICU prediction methods, (2) provide a transparent, open-source, and reproducible definition of
+experiments, and (3) unify ML workflows for ICU prediction modeling.
+2 R ELATED WORK
+Our work builds upon several previous efforts to harmonize the definition, development, and evalua-
+tion of ICU prediction models. Y AIBcombines these existing works in a novel, end-to-end fashion
+to enable quick, reproducible, and comparable model development.
+Publicly available ICU datasets Our benchmark currently supports four established ICU datasets
+(Sauer et al., 2022b): the Medical Information Mart for Intensive Care (MIMIC) version III (Johnson
+et al., 2016) and IV (Johnson et al., 2023), the eICU Collaborative Research Database (eICU) (Pollard
+et al., 2018), the High Time Resolution ICU Dataset (HiRID) (Hyland, 2020), and the Amsterda-
+mUMCdb (AUMCdb) (Thoral et al., 2021). These datasets contain similar data items but differ in
+size and scope (Table 13). Together, they cover 334,812 ICU stays. We plan to integrate two recently
+released ICU datasets in the future (Rodemund et al., 2023; Jin et al., 2023).
+Benchmarks To improve comparability between models trained on these ICU datasets, sev-
+eral benchmarks or benchmark-like applications have been developed (Table 1). These solutions
+mainly differ in the tasks and models they support. Notably, existing benchmarks heavily focus on
+benchmarking results, often hardcoding key steps like data extraction, task definition, preprocessing,
+feature generation, and sometimes model training. While they may reduce implementation overhead
+when evaluating new ML approaches, present benchmarks are difficult to adapt to user requirements.
+Core code base changes are often necessary if the users’ problems do not fit into the provided task
+definitions. Even advanced modeling frameworks such as Jarrett et al. (2021) and Saveliev & van
+der Schaar (2023) share this weakness, as they do not support reproducible data extraction or task
+definitions; thus, they do not provide an end-to-end solution like Y AIB.
+Multi-dataset support Due to considerable heterogeneity in data structure, existing benchmarks
+tend to focus on a single dataset, most frequently MIMIC-III. As MIMIC-III also has a large existing
+user base (Syed et al., 2021), it thus often becomes the default choice (Shillan et al., 2019). This
+has potentially resulted in a self-enforcing bias towards the MIMIC-III datasets, which represent a
+single-center US population. Even frameworks that work with its successor MIMIC-IV lack backward
+compatibility (Mandyam et al., 2021; Gupta et al., 2022). Among the few multi-dataset solutions,
+(Tang et al., 2020) operates on both eICU and MIMIC-III, but lacks many of the model architectures
+found in others works and does no longer appear to be in active development. Oliver et al. (2023)
+provides a hardcoded pipeline to combine several datasets without providing cohort definitions,
+2
+Published as a conference paper at ICLR 2024
+TABLE 1: Comparison of existing benchmarks and Y AIBon ICU data, ordered by publication date.
+Johnson et al.
+Purushotham et al.
+Harutyunyan et al.
+Barbieri et al.
+Wang et al.
+Jarrett et al.
+Sheikhalishahi et al.
+Tang et al.
+Yèche et al.
+Mandyam et al.
+Gupta et al.
+Yang et al.
+Saveliev et al.
+Oliver et al.
+YAIB (ours)
+Datasets
+MIMIC-III ✓ ✓ ✓ ✓ ✓ ✓ ✗ ✓ ✗ ✗ ✗ ✓ ✗ ✓ ✓
+MIMIC-IV ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✓ ✓ ✗ ✓ ✓
+eICU ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✓ ✗ ✗ ✗ ✓ ✗ ✓ ✓
+HiRID ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✗ ✗ ✗ ✓ ✓
+AUMCdb ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✓
+Prediction tasks
+Mortality risk ✓ ✓ ✓ ✗ ✓ ✗ ✓ ✓ ✓ ✓ ✗ ✓ ✗ ✗ ✓
+Circulatory failure ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✓ ✗ ✗ ✗ *
+Kidney function (KF) ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✓ ✗ ✗ ✗ ✓
+Respiratory failure ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✓ ✓ ✗ ✓ ✗ ✗ ✗ *
+Sepsis ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓
+Acute kidney injury ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓
+Phenotyping§ ✗ ✓ ✓ ✗ ✗ ✗ ✓ ✗ ✓ ✗ ✗ ✗ ✗ ✗ *
+Interventions ✗ ✗ ✗ ✗ ✓ ✓ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ *
+Length of stay (LoS) ✗ ✓ ✓ ✗ ✓ ✗ ✓ ✗ ✓ ✗ ✗ ✓ ✗ ✗ ✓
+Readmission§ ✗ ✗ ✗ ✓ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✗ *
+Preproc.
+Feature engineering ✗ ✓ ✓ ✓ ✓ ✓ ✗ ✗ ✓ ✓ ✓ ✗ ✓ ✗ ✓
+Temporal imputation ✗ ✗ ✗ ✗ ✓ ✓ ✗ ✓ ✓ ✓ ✓ ✗ ✓ ✗ ✓
+Temporal resampling ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✓ ✗ ✓ ✗ ✗ ✗ ✓
+Modular pipeline ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✓ ✗ ✗ ✓ ✗ ✓ ✗ ✓
+Model architectures
+ML
+LR ✓ ✓ ✓ ✓ ✓ ✗ ✓ ✓ ✓ ✗ ✓ ✗ ✗ ✗ ✓
+Random forest ✗ ✓ ✗ ✗ ✓ ✗ ✗ ✓ ✗ ✗ ✓ ✗ ✗ ✗ ✓
+Gradient boost ✓ ✓ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✓ ✓ ✗ ✗ ✗ ✓
+DL
+RNN ✗ ✓ ✗ ✓ ✗ ✓ ✗ ✗ ✗ ✗ ✗ ✓ ✓ ✗ ✓
+LSTM ✗ ✗ ✓ ✗ ✗ ✓ ✓ ✓ ✓ ✗ ✓ ✓ ✓ ✗ ✓
+GRU ✗ ✗ ✗ ✗ ✓ ✓ ✗ ✗ ✓ ✗ ✗ ✓ ✓ ✗ ✓
+Temporal CNN ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✓ ✓ ✗ ✓ ✓ ✓ ✗ ✓
+Transformer ✗ ✗ ✗ ✓ ✗ ✓ ✗ ✗ ✓ ✗ ✗ ✓ ✓ ✗ ✓
+Code available ✗ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓
+Extensible† ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✗ ✗ ✗ ✗ ✗ ✓ ✗ ✓
+Dataset interoperability‡ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✓
+*: These tasks are not included by default but may be easily added through our cohort definition pipeline.
+§: Due to lack of recorded database information, these tasks can only be defined for MIMIC III and IV .
+†: Interface and extensive instructions to add interoperable modules following a provided abstraction (datasets, prediction tasks, models) and
+adjust existing modules without extensive rewriting or refactoring.
+‡: Provides an uncoupled interoperable dataset definition, allowing a.o. transfer learning and domain adaption.
+benchmarking, or an end-to-end pipeline. Finally, Yang et al. (2023) recently proposed PyHealth
+as a comprehensive deep learning toolkit for both ML researchers and healthcare practitioners; it is
+perhaps most closely related to our work. Unfortunately, PyHealth only supports subsets of the full
+datasets, and tasks must be defined anew for each dataset. It also does not currently include time
+series or ways to deal with missing data, limiting its use for novel clinical or ML developments.
+3 B ENCHMARK DESIGN
+Y AIB addresses the issues identified above and provides a unified interface to develop clinical
+prediction models for the ICU. An experiment in Y AIBconsists of four steps: 1) define clinical
+concepts from the raw data; 2) extract the patient cohort and specify the prediction task; 3) preprocess
+the data and generate features; and 4) train and evaluate the ML models (Figure 1).
+3.1 D ESIGN PHILOSOPHY
+We strongly believe that medical research is inherently complex and that — rather than providing a
+rigid benchmark — there lies most value in providing a modular setup where the user can exchange
+3
+Published as a conference paper at ICLR 2024
+Training Predictor
+Bayesian
+Hyperparameter 
+Optimization
+Models
+LR
+LGBM
+RF
+RNN
+LSTM
+GRU
+TCN
+Transformer
+…
+Select
+Yet Another ICU Benchmark
+Task
+Definition
+Model Settings & 
+Hyperparameters
+Pre-processor
+Configuration
+Pre-processing
+Scaling
+Missing Indicators
+Imputation
+Feature Extraction
+Splitting
+Fold splitting
+Caching
+Cache data for reuse
+…
+Metrics
+Classification
+ROC
+AUROC
+PRC
+AUPRC
+Accuracy
+Calibration Curve
+Regression
+MAE
+R2
+RMSE
+… …
+Config
+(ML)
+Researcher
+Define
+AUMCdb
+MIMIC-III/IV
+eICU
+HiRID
+Compatible 
+Data
+Harmonization
+Clinical 
+Expert
+Dataset X
+…
+DefineHarmonize
+Cohort and 
+Variable 
+Selection
+…
+Sepsis
+AKI
+Mortality
+LoS
+KF
+Variable 
+Mapping
+Artifact 
+Removal
+Unit 
+Harmonization
+FIGURE 1: Schematic overview of benchmark pipeline. On the left side, the creation of harmonized ICU cohorts
+is shown. Note that the domain expertise of clinicians is often necessary for defining clinically useful tasks. The
+schematic overview of the benchmark stages can be found on the right. Note that the dotted line indicates that
+this component can be easily extended, as it follows an abstracted interface.
+any part with something that better suits their needs and, importantly, do so reproducibly. For example,
+users frequently want to highlight a particular aspect of their model, prompting them to adapt the
+default tasks. Changes, however minor, can render results incomparable. We, therefore, prioritized
+extensibility across the entire experiment lifecycle. This high level of extensibility may increase
+the complexity of our benchmark. We mitigate this by providing a range of default experiments for
+users with limited access to medical expertise or who are content with a fixed set of medical tasks.
+The experiments were designed to be directly comparable and provide a common benchmark. This
+allows for a standardized evaluation of models similar to existing benchmarks but still benefits from
+out-of-the-box support for multiple datasets and easy adaptability if need be. While we did our best
+to ensure extensibility, Y AIBcannot currently support all possible use cases. Specialized use cases
+like federated learning or reinforcement learning currently require custom code. However, we keep
+adding functionality to Y AIB, and users may nevertheless benefit from using parts of our framework.
+We provide detailed documentation on how to implement any extensions (Appendix F). We strongly
+request users of Y AIB to provide their code and a detailed list of the changes they have made to the
+repository to accurately and transparently provide results for their experiments.
+3.2 C LINICAL CONCEPTS
+We ensured that our benchmark supports existing and future ICU datasets. Working with multi-
+ple datasets requires careful data harmonization, as datasets are collected in different locations,
+with different clinical recording, and may have completely different data structures. We use the
+ricu (Bennett et al., 2023) R package to bring datasets into a common, semantically interoperable
+format. This harmonization relies on two things: 1) a common temporal reference point and 2) a
+dataset-independent definition of clinical concepts. ricu by default distinguishes measurements
+recorded for a patient, a hospital admission, or an ICU admission, and supports conversion between
+these levels of measurement. Through definition of reference points, it facilitates temporal compa-
+rability between datasets. ricu also allows defining clinical concepts such as heart rate or SOFA
+score independently of any particular dataset, specifying their meaning, plausible min/max ranges,
+and units of measurement. A concept can be enabled for a dataset by specifying how it should be
+extracted from the data, for example, by selecting an entire column or subsetting a table based on an
+item identifier. ricu thus acts as an interface to the raw data (stored in a fast, compressed column
+format), on command returning the data for a concept in a table of ID-time-value pairs. This is still
+no panacea to make ICU datasets immediately interoperable, but it provides a helpful framework
+for harmonization. For users unfamiliar with R, we provide an interface to access ricu concepts
+directly from Python. P YICU, a native Python implementation of ricu, is in development.
+3.3 P ATIENT COHORT AND TASK DEFINITION
+Once in a common format, the same task definition can be applied across datasets. This facilitates
+code reuse and eliminates opportunities for error. Even so, care must be taken to combine clinical
+concepts, define meaningful prediction targets, and apply appropriate exclusion criteria. We provide
+default workflows and helper functions to support this process, including a transparent pipeline
+for applying exclusion criteria and reporting patient attrition. We supplied this functionality in a
+4
+Published as a conference paper at ICLR 2024
+TABLE 2: Prediction task overview. Note that the related work is non-exhaustive.
+No Task Frequency Type Related work
+1 Mortality Once per stay* C Baker et al. (2020); Lu et al. (2022); Medic et al. (2019); Sharma et al. (2017); Syed et al. (2021)
+2 AKI Hourly C Huang et al. (2021); Nikkinen et al. (2022); Pan et al. (2019); Rank et al. (2020); Shamout et al. (2021);
+Wang et al. (2020a); Koyner et al. (2018)
+3 Sepsis Hourly C Kok et al. (2020); Lauritsen et al. (2020); Merath et al. (2020); Fleuren et al. (2020b); Moor et al. (2021a;
+2019); Muralitharan et al. (2021); Reyna et al. (2019); Shamout et al. (2021); Wang et al. (2022)
+4 KF Once per stay* R Tomašev et al. (2019); Futoma et al. (2016); Perotte et al. (2015); Cheng et al. (2018)
+5 LoS Hourly R Shillan et al. (2019); Guo et al. (2020)
+C: Classification, R: Regression, * Using data from 0-24 hours.
+standalone repositoryto facilitate its use with other modeling frameworks such as Clairvoyance (Jarrett
+et al., 2021). The specification of our adaptive and re-definable pipeline is found in Appendix D.
+3.4 P REPROCESSING AND FEATURE EXTRACTION
+Further preprocessing is often required at runtime, including data normalization, generation of
+missingness indicators, and imputation. We provide a transparent, flexible way for users to define their
+preprocessing pipeline (also available as a standalone package), including default implementations of
+historical aggregation (e.g., mean or variance), resampling of the time resolution, imputation methods,
+and a wrapper for any Scikit-learn (Pedregosa et al., 2011) preprocessing step. Custom steps can be
+added by subtyping an abstracted step interface or providing a callable object to a generic step.
+3.5 T RAINING AND EVALUATION
+A single Y AIBexperiment creates and optimizes a model for a given task and preprocessing pipeline.
+Experiments are defined using the gin-config library (Dan Holtmann-Rice et al., 2018) in
+simple Python-like text files. The model configuration defines the model architecture and contains
+information on hyperparameters and optimizers. Every aspect of a model is fully configurable. The
+task configuration defines the target, the data source, the features, and the preprocessing. Additionally,
+one can define the cross-validation splits and the number of iterations. By defining the model and
+task separately, they can be mixed and matched, training the same architecture for multiple tasks or
+training multiple models for a single task. We provide details for adding new datasets, preprocessing,
+models, and an example of sepsis prediction in Appendix E. Training is supervised by PyTorch
+Lightning (Falcon & team, 2023), which uses standardized training and logging, GPU parallelism, and
+advanced debugging. Users can configure hyperparameter ranges and sampling methods for model
+optimization. A Gaussian Process is fit to the hyperparameters using scikit-optimize (Head
+et al., 2021) as a robust alternative to random search (Snoek et al., 2012).
+Result tracking Results are automatically aggregated and written to a JSON file, in addition
+to optional Tensorboard (Abadi et al., 2016), PyTorch Lighting (Falcon & team, 2023), and
+WandB (Biewald, 2020) logging for easy experiment tracking. Performance evaluation records
+widely-used metrics out of the box (AUROC, AUPRC, calibration curve, accuracy, loss) and sup-
+ports multiple evaluation libraries: TorchMetrics (Nicki Skafte Detlefsen et al., 2022), Pytorch-
+Ignite (Fomin et al., 2020), and Scikit-Learn (Pedregosa et al., 2011) metrics. New metrics, either
+developed by the user or from existing libraries, can be easily added (see Appendix F.6).
+4 E XPERIMENTS
+We ran experiments for five common prediction tasks: ICU mortality, onset of acute kidney injury
+(AKI), onset of sepsis, kidney function (KF) on day 2, and remaining length of stay (LoS) (Table 2).
+Mortality and KF used data from 0-24 hours. All other task used all available data until the event or
+discharge. We ensured adequate data quality by excluding: 1) patients younger than 18 years; 2) stays
+with missing discharge times; 3) stays with less than six hours in the ICU;4) stays with measurements
+in less than four time bins; and 5) stays with no measurement for more than 12 consecutive hours in
+the ICU. We also applied task-specific exclusion criteria. For example, we excluded stays of less than
+30 hours for the ICU mortality task, as this could introduce causal leakage from patients already dead
+or about to die at the time of prediction. For each task, we included 52 features, of which 4 were static
+and 48 were time series. Various additional features, including prescriptions and diagnoses, can be
+directly used in Y AIBby adjusting the cohort generation module (Y AIB-cohorts); if features are not
+available, their implementation is straightforward (Appendix F). Information on the datasets, features,
+5
+Published as a conference paper at ICLR 2024
+and individual cohort definitions can be found in Appendix C and D. The code to define these cohorts
+is publicly available. In addition to the baseline performance for each task, dataset, and model, we
+used Y AIBto investigate the effects of small variations in task definitions on predictive performance
+— a common obstacle to model comparability (Moor et al., 2021b; Fleuren et al., 2020b). Specifically,
+we i) only excluded stays of less than 24 hours to assess the effects of causal leakage by aligning our
+mortality task with Yèche et al. (2022), ii) omitted static and dynamic historical features (i.e., min,
+max, count, mean) to simulate access to fewer input data, and iii) compared alternative definitions
+for sepsis . We, additionally, evaluated transfer learning with the harmonized datasets (iv).
+Preprocessing 1. Scaling: The data was scaled to zero mean and unit variance.2. Imputation: After
+adding missing indicators, we forward-filled all columns for the dynamic data, replacing missing
+values with the last known values of the same stay. Missing values without a prior measurement
+were filled with the sample mean. To prevent data leakage, we used the mean of the train split as
+the sample mean for all splits. 3. Feature generation: We generated the min, max, mean, and
+count of measurements for each feature in the dynamic data. We only applied this step for the
+conventional ML models, e.g., Light Gradient Boosting Machine (LGBM), as they cannot capture
+sequential information natively.
+4.1 M ODELS AND EXPERIMENTAL SETUP
+We considered a range of algorithms used in previous benchmarks (Table 1)and applied work (Hyland,
+2020; Pirracchio et al., 2015; Silva et al., 2012; Syed et al., 2021), including regularized logistic
+regression (LR) and elastic net (EN) (used for classification and regression, respectively (Pedregosa
+et al., 2011)), LGBM (Ke et al., 2017), and four variations of neural networks: Gated Recurrent Unit
+(GRU) (Cho et al., 2014), Long Short-Term Memory (LSTM) (Hochreiter & Schmidhuber, 1997),
+Temporal Convolutional Network (TCN) (Bai et al., 2018) and transformer (TF) (Vaswani et al.,
+2017). LR, EN, and LGBM were used with the feature generation described above, as they are unable
+to utilize time series. The implementation of neural networks was adapted from Yèche et al. (2022).
+For our experiments, unless stated otherwise, we used 5 iterations of 5-fold cross-validation. Hyper-
+parameters were tuned on the training set using 30/50 (DL/ML, respectively) iterations of Bayesian
+hyperparameter optimization (Snoek et al., 2012). For computational reasons, hyperparameter tuning
+used only the first 2/3 folds, respectively (see Appendix H for a definition of all searched and selected
+hyperparameters). The final validation of the best hyperparameters used all 5 folds. Each model
+was optimized for a maximum of 1000 epochs. Training was stopped early if performance on the
+validation set did not improve for 10 epochs. The epoch with the best performance on the validation
+set was retained and evaluated on the test set. This process was repeated for 5 iterations, after which
+the results were averaged, and the standard deviation was calculated.
+4.2 B ENCHMARKING BASELINE MODELS ON MAJOR ICU DATASETS
+Baseline results for all tasks can be found in Table 3 and 4. Note that we have also benchmarked
+our tasks for two openly available demo datasets from MIMIC-III and eICU; these can be directly
+accessed without completing a credentialing procedure (see Table 11 and 12).
+ICU mortality The performance of traditional ML and DL models was highly comparable among
+each other and across datasets when predicting mortality based on data from the first 24 hours.
+Notably, AUPRC was higher in AUMCdb due to a higher outcome prevalence (Table 13).
+Acute kidney injury (AKI) Maximum achievable performance was also similar across datasets
+when predicting the hourly onset of AKI, with the notable exception of HiRID, which had both lower
+AUROC and AUPRC for all models. GRU models consistently achieved the best performance.
+Sepsis The performance of baseline models was worst for the hourly onset of sepsis, both for AUROC
+and especially AUPRC. This may be explained by the particularly low prevalence of∼ 1% hourly
+bins classified as septic and the relative difficulty of predicting sepsis in general (Moor et al., 2021b).
+Kidney function (KF) Classical ML models achieved relatively good performance for this task,
+which may reflect the dependence of KF on a limited number of features (Grinsztajn et al., 2022).
+Remaining length of stay (LoS) The performance of ML and DL models was also comparable
+across datasets. Nevertheless, predicting the length of stay seems difficult, given that the average
+MAE is almost two days. Transformers consistently outperformed most other model types.
+6
+Published as a conference paper at ICLR 2024
+TABLE 3: Baseline performance on the classification tasks. We embolden the best mean AUROC × 100 (↑,
+i.e., higher is better) and AUPRC × 100 (↑) per dataset and those within a standard deviation (±).
+AUMCdb HiRID eICU MIMIC-IV
+Algorithm AUROC AUPRC AUROC AUPRC AUROC AUPRC AUROC AUPRC
+Mortality
+LR 83.7±0.6 52.9±1.2 84.0±0.3 36.9±1.1 84.8±0.2 33.0±0.7 86.1±0.1 39.7±0.6
+LGBM 84.5±0.5 53.7±1.2 84.4±0.3 40.6±0.8 85.7±0.2 36.0±0.6 87.7±0.2 44.2±0.7
+GRU 83.9±0.3 53.8±0.7 84.8±0.2 39.4±0.4 86.0±0.1 35.6±0.1 87.6±0.1 42.8±0.3
+LSTM 83.7±0.7 53.6±1.4 84.0±0.7 37.8±1.0 85.5±0.2 35.7±0.8 86.7±0.4 41.0±0.7
+TCN 84.0±0.6 54.2±1.4 84.6±0.7 39.2±1.3 85.4±0.2 34.3±0.6 87.1±0.3 41.4±0.8
+TF 84.1±0.2 54.4±1.1 84.9±0.7 39.3±1.5 85.9±0.2 34.7±0.8 86.9±0.3 42.2±0.3
+AKI
+LR 85.5±0.3 45.1±0.4 79.6±0.1 31.8±0.8 72.8±0.1 32.2±0.2 77.1±0.2 37.7±0.3
+LGBM 85.8±0.3 48.4±0.6 80.2±0.2 32.8±0.4 84.6±0.1 50.8±0.2 83.8±0.1 53.3±0.2
+GRU 90.6±0.3 52.8±0.7 82.2±0.2 33.9±0.4 90.9±0.0 72.2±0.1 90.7±0.1 69.6±0.2
+LSTM 86.5±0.4 40.6±0.6 81.0±0.4 31.8±0.4 90.2±0.1 69.9±0.2 89.7±0.1 66.5±0.2
+TCN 89.6±0.2 50.0±0.9 81.2±0.2 32.3±0.4 90.4±0.0 70.4±0.2 89.8±0.1 66.8±0.2
+TF 88.2±0.2 48.2±0.7 81.5±0.2 33.4±0.5 89.9±0.1 68.0±0.3 89.6±0.1 65.6±0.2
+Sepsis
+LR 74.7±1.0 4.0±0.4 76.5±0.6 8.4±0.3 71.8±0.3 2.9±0.1 77.1±0.4 4.6±0.1
+LGBM 74.0±0.8 5.2±0.7 76.1±0.4 10.4±0.5 69.1±0.3 3.3±0.1 77.5±0.3 5.9±0.2
+GRU 79.7±0.9 7.7±0.7 80.6±0.5 12.6±0.5 77.4±0.2 5.1±0.1 83.6±0.3 9.1±0.3
+LSTM 77.1±0.8 6.4±0.5 78.8±0.4 11.1±0.5 74.0±0.2 4.0±0.1 82.0±0.3 8.0±0.2
+TCN 78.7±0.7 7.1±0.6 80.8±0.5 13.0±0.4 76.7±0.1 4.9±0.1 82.7±0.3 8.8±0.2
+TF 80.7±0.9 8.6±0.8 80.8±0.3 12.6±0.6 76.2±0.1 4.6±0.1 80.0±0.8 6.6±0.2
+TABLE 4: Baseline performance on the regression tasks. Results are reported in Mean Absolute Error (↓)
+Kidney function in mg/dL Length of Stay in hours
+Algo. AUMCdb HiRID eICU MIMIC-IV AUMCdb HiRID eICU MIMIC-IV
+EN 0.24±0.00 0.28±0.00 0.31±0.00 0.25±0.00 54.9±0.0 47.2±0.1 43.6±0.0 46.5±0.0
+LGBM0.32±0.00 0.34±0.00 0.29±0.00 0.24±0.00 44.7±0.0 39.2±0.1 39.3±0.0 40.1±0.0
+GRU 0.29±0.00 0.32±0.01 0.34±0.01 0.30±0.01 42.9±0.1 39.6±0.1 38.9±0.1 39.9±0.1
+LSTM 0.29±0.00 0.33±0.00 0.28±0.01 0.28±0.01 44.8±0.1 39.8±0.1 39.2±0.1 40.6±0.1
+TCN 0.28±0.01 0.23±0.01 0.31±0.00 0.28±0.01 43.7±0.1 39.9±0.1 38.9±0.0 40.4±0.1
+TF 0.26±0.00 0.31±0.01 0.33±0.01 0.32±0.01 41.8±0.1 39.1±0.1 38.2±0.1 39.0±0.1
+We provide the average and Interquartile range for Kidney Function and Length of Stay in Table 14.
+4.3 U SING YAIB AS AN EXPERIMENTAL ML FRAMEWORK
+Changing exclusion criteria for mortality cohorts As hypothesized, the choice of exclusion
+criteria could majorly impact achievable prediction performance (Table 5). Compared to the peak
+performance achieved with the HiRID-benchmark (Yèche et al., 2022), our baseline performance
+for the mortality task was noticeably lower. Aligning the exclusion criteria accounted for half of
+the performance difference. The remaining difference was likely due to the inclusion of additional
+predictors — most notably drug usage — in the HiRID-benchmark. This highlights the difficulties
+of comparing works that ostensibly address the same task, even using the same dataset and model
+implementation.
+Restricting input features We observed that dynamic feature generation consistently outperformed
+task definitions that did not include them (Table 7 and 8). LR on MIMIC-IV showed a considerable
+performance gap, whereas AUMCdb remained stable. We noted a performance decrease that ranges
+between 4.0% and 19.1% for LR and between 5.2% and 13.1% for LGBM. Omitting static features led
+to minor drops in performance (Table 9 and 10); averaged across datasets, we observe a performance
+differences ranging between 0.5% and 0.2% for the transformer model.
+Comparing sepsis definitions Label definitions also had a considerable impact on AUROC and/or
+AUPRC (Table 6), which was not always apparent from the definition alone. Sepsis has been defined
+in several ways (Fleuren et al., 2020b), mainly because a clinical gold standard that can be transferred
+7
+Published as a conference paper at ICLR 2024
+TABLE 5: ICU mortality prediction on HiRID with (>24h) and without (>30h) possibility of causal leakage.
+Cohort definition
+w/o leakage w/ leakage Yèche et al. (2022)
+Algorithm AUROC AUPRC AUROC AUPRC AUROC AUPRC
+LR 84.0±0.3 36.9±1.1 87.2±0.4 43.1±1.3 89.0±0.0 58.1±0.0
+LGBM 84.5±0.3 40.6±0.9 87.9±0.5 47.7±1.2 88.8±0.2 54.6±0.8
+GRU 84.8±0.2 39.4±0.4 88.2±0.3 46.1±1.2 90.0±0.4 60.3±1.6
+TCN 84.6±0.7 39.2±1.3 87.8±0.2 45.2±1.0 89.7±0.4 60.2±1.1
+TF 84.9±0.7 39.4±1.5 88.2±0.3 47.1±1.2 90.8±0.2 61.0±0.8
+TABLE 6: Sepsis prediction on MIMIC-IV for different definitions of sepsis.
+Sepsis definition
+Seymour et al. (2016)* Moor et al. (2021a) Calvert et al. (2016)
+Algorithm AUROC AUPRC AUROC AUPRC AUROC AUPRC
+LGBM 75.9±0.2 4.3±0.0 72.4±0.0 10.5±0.0 62.2±0.2 1.8±0.0
+GRU 79.2±0.1 6.1±0.0 80.9±0.0 17.7±0.0 89.2±0.0 9.3±0.2
+* Our definition; adapted to be more clinically actionable, see Appendix D.
+to ML models is currently lacking. Our sepsis definition (adapted from Seymour et al. (2016), see
+Appendix D) can be considered closely related to that used by Moor et al. (2021a), who implement a
+variant of Sepsis-3 (Singer et al., 2016). However, we required that antibiotics were administered
+continuously for ≥ 3 days (Reyna et al., 2019). We judged that this would increase the clinical
+usability of the task but found that it also severely reduced the achievable AUPRC — likely due to a
+much lower prevalence (Table 17). The definition used by Calvert et al. (2016) on the other hand
+adapted Sepsis-2 (Levy et al., 2003), which differs fundamentally from Sepsis-3 and resulted in a
+notably higher AUROC (Engoren et al., 2020). This highlights the importance of precise cohort
+definitions, as some definitions may, by design, be more difficult to predict.
+4.4 T RANSFER LEARNING
+External validation Y AIB’s common dataset format allowed us to evaluate a model trained on an
+equal sample of one dataset on data from all other datasets. We additionally trained a model on pooled
+(d-1) data from three datasets and evaluated on the fourth, held-out dataset. For the ICU mortality task
+(Figure 2), models, as expected, performed best on independent test data from their training dataset
+(diagonal). Performance could drop considerably when models were evaluated in another database
+(off-diagonal). Notably, AUPRC performance could increase in the evaluation dataset (rows) but
+always remained lower than the highest achievable performance for that dataset (columns). We found
+that MIMIC-IV and eICU transferred well among each other. The pooled model usually performed
+as well as the best single-dataset model. Notably, AUMCdb AUPRC results demonstrate decidedly
+/uni00000024/uni00000038/uni00000030/uni00000026/uni00000047/uni00000045/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027/uni00000048/uni0000002c/uni00000026/uni00000038/uni00000030/uni0000002c/uni00000030/uni0000002c/uni00000026/uni00000010/uni0000002c/uni00000039
+/uni00000028/uni00000059/uni00000044/uni0000004f/uni00000058/uni00000044/uni00000057/uni0000004c/uni00000052/uni00000051/uni00000003/uni00000027/uni00000044/uni00000057/uni00000044/uni00000056/uni00000048/uni00000057
+/uni00000024/uni00000038/uni00000030/uni00000026/uni00000047/uni00000045
+/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027
+/uni00000048/uni0000002c/uni00000026/uni00000038
+/uni00000030/uni0000002c/uni00000030/uni0000002c/uni00000026/uni00000010/uni0000002c/uni00000039
+/uni00000033/uni00000052/uni00000052/uni0000004f/uni00000048/uni00000047/uni00000003/uni0000000b/uni00000047/uni00000010/uni00000014/uni0000000c
+/uni00000037/uni00000055/uni00000044/uni0000004c/uni00000051/uni0000004c/uni00000051/uni0000004a/uni00000003/uni00000027/uni00000044/uni00000057/uni00000044/uni00000056/uni00000048/uni00000057
+/uni0000001b/uni00000016/uni00000011/uni0000001c/uni0000001a/uni0000001c/uni00000011/uni00000019/uni0000001a/uni0000001a/uni00000011/uni0000001b/uni0000001b/uni00000013/uni00000011/uni00000017
+/uni0000001b/uni00000013/uni00000011/uni00000018/uni0000001b/uni00000017/uni00000011/uni0000001b/uni0000001a/uni0000001a/uni00000011/uni00000016/uni0000001b/uni00000013/uni00000011/uni00000018
+/uni0000001b/uni00000015/uni00000011/uni00000014/uni0000001a/uni0000001c/uni00000011/uni00000017/uni0000001b/uni00000019/uni00000011/uni00000013/uni0000001b/uni00000019/uni00000011/uni00000013
+/uni0000001b/uni00000014/uni00000011/uni00000019/uni0000001a/uni0000001b/uni00000011/uni00000018/uni0000001b/uni00000014/uni00000011/uni0000001a/uni0000001b/uni0000001a/uni00000011/uni00000019
+/uni0000001b/uni00000015/uni00000011/uni00000018/uni0000001a/uni0000001c/uni00000011/uni00000019/uni0000001b/uni00000015/uni00000011/uni00000017/uni0000001b/uni00000016/uni00000011/uni0000001c/uni0000001a/uni0000001b
+/uni0000001b/uni00000013
+/uni0000001b/uni00000015
+/uni0000001b/uni00000017
+/uni0000001b/uni00000019
+/uni00000024/uni00000038/uni00000035/uni00000032/uni00000026/uni00000003/uni0000000b/uni0000004b/uni0000004c/uni0000004a/uni0000004b/uni00000048/uni00000055/uni00000003/uni0000004c/uni00000056/uni00000003/uni00000045/uni00000048/uni00000057/uni00000057/uni00000048/uni00000055/uni0000000c
+/uni00000024/uni00000038/uni00000030/uni00000026/uni00000047/uni00000045/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027/uni00000048/uni0000002c/uni00000026/uni00000038/uni00000030/uni0000002c/uni00000030/uni0000002c/uni00000026/uni00000010/uni0000002c/uni00000039
+/uni00000028/uni00000059/uni00000044/uni0000004f/uni00000058/uni00000044/uni00000057/uni0000004c/uni00000052/uni00000051/uni00000003/uni00000027/uni00000044/uni00000057/uni00000044/uni00000056/uni00000048/uni00000057
+/uni00000024/uni00000038/uni00000030/uni00000026/uni00000047/uni00000045
+/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027
+/uni00000048/uni0000002c/uni00000026/uni00000038
+/uni00000030/uni0000002c/uni00000030/uni0000002c/uni00000026/uni00000010/uni0000002c/uni00000039
+/uni00000033/uni00000052/uni00000052/uni0000004f/uni00000048/uni00000047/uni00000003/uni0000000b/uni00000047/uni00000010/uni00000014/uni0000000c
+/uni00000037/uni00000055/uni00000044/uni0000004c/uni00000051/uni0000004c/uni00000051/uni0000004a/uni00000003/uni00000027/uni00000044/uni00000057/uni00000044/uni00000056/uni00000048/uni00000057
+/uni00000018/uni00000016/uni00000011/uni0000001b/uni00000015/uni0000001a/uni00000011/uni0000001b/uni00000015/uni0000001b/uni00000011/uni0000001c/uni00000016/uni00000016/uni00000011/uni00000017
+/uni00000017/uni00000019/uni00000011/uni00000014/uni00000016/uni0000001c/uni00000011/uni00000017/uni00000015/uni00000017/uni00000011/uni00000016/uni00000016/uni00000015/uni00000011/uni00000016
+/uni00000017/uni0000001c/uni00000011/uni00000015/uni00000016/uni00000013/uni00000011/uni00000014/uni00000016/uni00000018/uni00000011/uni00000019/uni00000016/uni0000001c/uni00000011/uni0000001c
+/uni00000018/uni00000013/uni00000011/uni0000001c/uni00000015/uni0000001b/uni00000011/uni00000019/uni00000015/uni0000001b/uni00000011/uni00000013/uni00000017/uni00000015/uni00000011/uni0000001b
+/uni00000017/uni0000001c/uni00000011/uni0000001c/uni00000016/uni00000014/uni00000011/uni00000017/uni00000016/uni00000013/uni00000011/uni00000019/uni00000016/uni0000001a/uni00000011/uni0000001c
+/uni00000015/uni00000018
+/uni00000016/uni00000013
+/uni00000016/uni00000018
+/uni00000017/uni00000013
+/uni00000017/uni00000018
+/uni00000018/uni00000013
+/uni00000024/uni00000038/uni00000033/uni00000035/uni00000026/uni00000003/uni0000000b/uni0000004b/uni0000004c/uni0000004a/uni0000004b/uni00000048/uni00000055/uni00000003/uni0000004c/uni00000056/uni00000003/uni00000045/uni00000048/uni00000057/uni00000057/uni00000048/uni00000055/uni0000000c
+FIGURE 2: Performance of prediction models when trained on one dataset (row) and evaluated on all others
+(columns). Left: Performance in AUROC of the GRU model on ICU mortality. Right: Performance in AUPRC
+for the same models. Pooled (d-1) refers to training a model on every dataset except the evaluation dataset.
+8
+Published as a conference paper at ICLR 2024
+higher performance than evaluation on other datasets, which could be the result of a patient case mix
+and outcome prevalence (see Table 14).
+/uni00000013/uni00000015/uni00000013/uni00000013/uni00000013/uni00000017/uni00000013/uni00000013/uni00000013/uni00000019/uni00000013/uni00000013/uni00000013/uni0000001b/uni00000013/uni00000013/uni00000013/uni00000014/uni00000013/uni00000013/uni00000013/uni00000013
+/uni00000036/uni00000044/uni00000050/uni00000053/uni0000004f/uni00000048/uni00000056
+/uni00000019/uni00000018
+/uni0000001a/uni00000013
+/uni0000001a/uni00000018
+/uni0000001b/uni00000013
+/uni0000001b/uni00000018/uni00000024/uni00000038/uni00000035/uni00000032/uni00000026/uni00000003/uni0000000b/uni0000004b/uni0000004c/uni0000004a/uni0000004b/uni00000048/uni00000055/uni00000003/uni0000004c/uni00000056/uni00000003/uni00000045/uni00000048/uni00000057/uni00000057/uni00000048/uni00000055/uni0000000c
+/uni00000029/uni00000058/uni0000004f/uni0000004f/uni00000003/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027/uni00000003/uni00000052/uni00000051/uni0000004f/uni0000005c
+/uni00000037/uni00000055/uni00000044/uni0000004c/uni00000051/uni00000003/uni00000052/uni00000051/uni00000003/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027
+/uni00000029/uni00000058/uni0000004f/uni0000004f/uni00000003/uni00000048/uni0000002c/uni00000026/uni00000038/uni00000003/uni00000052/uni00000051/uni0000004f/uni0000005c
+/uni00000029/uni0000004c/uni00000051/uni00000048/uni00000010/uni00000057/uni00000058/uni00000051/uni00000048/uni00000003/uni00000048/uni0000002c/uni00000026/uni00000038/uni00000003/uni00000052/uni00000051/uni00000003/uni0000002b/uni0000004c/uni00000035/uni0000002c/uni00000027
+FIGURE 3: Fine-tuning an eICU model for
+ICU mortality prediction on HiRID.
+Fine-tuning In Figure 2, we saw that eICU resulted in the
+most generalizable model for ICU mortality, which may
+serve as a strong pre-training for transfer learning. Since it
+worked worst for HiRID, we further fine-tuned the eICU
+GRU model (source) for HiRID (target) by retraining it
+using an increasing number of samples from the HiRID
+dataset. We compared the results to a model trained from
+scratch on the same amount of HiRID samples (Figure 3).
+Fine-tuning was profitable for any number of additional
+samples and especially for <4,000 samples.
+5 D ISCUSSION
+We provide extensive ML and DL baselines for five clinical prediction tasks trained across four
+major open-source ICU datasets. While we frequently obtained comparable results across model
+architectures, seemingly small differences in cohort definition could substantially impact the achieved
+accuracy. Our findings highlight not only the need for standardized training pipelines but also for
+harmonized cohort definitions to allow for a meaningful comparison of clinical prediction models. Our
+work provides the first international, multi-center ICU benchmark, including the first-ever benchmark
+for the AmsterdamUMCdb dataset. It naturally facilitates sorely needed external validation of model
+performances and allows fine-tuning of pre-trained models for new datasets. This makes Y AIB
+relevant to a wide range of research areas beyond classical supervised learning, including domain
+adaption and generalization. We hope this broad reach encourages ICU data providers to ensure
+compatibility with Y AIB, as they can expect a larger overall research impact. This simplifies the use
+of novel datasets by the clinical and ML community.
+Y AIB aids researchers in training baseline models by providing them with ready-to-use imple-
+mentations of state-of-the-art model architectures; new model implementations can therefore be
+easily compared. While most existing benchmarking studies are hard-coded, we utilize flexible,
+dataset-independent cohort definitions and configurable preprocessing facilities linked via a common,
+shareable syntax. This setup acknowledges that task definitions inevitably involve arbitrary decisions,
+without one “size” that fits all. In our work, we embrace this idea and aim to equip researchers — both
+applied and theoretical — with the tools to quickly adapt a task to their individual needs (including
+the use of custom proprietary data) while maintaining reproducibility and reusability across studies.
+Models can thus be compared across multiple, slightly different task definitions and datasets, still
+ensuring an apples-to-apples comparison. We hope this lowers the bar for researchers to test their
+approaches across a range of configurations and datasets.
+Y AIBis currently limited to ICU settings, where several datasets are publicly available. A similar
+setup could be beneficial for data from other medical settings, such as inpatient wards. Although
+created for critical care, Y AIBis not specific to the ICU and can be readily extended to other settings,
+provided a suitable configuration is defined. Features included inY AIB, at the time of writing, mainly
+relate to vital signs, lab tests, and data relevant to outcome definitions. Further clinician-assisted
+harmonization efforts will be necessary to increase the breadth of features, most notably medications
+and comorbidities. If Y AIBis adapted to general EHR, including clinical notes and medical imaging
+is a logical next step. We also note that we compared these models on the basis of commonly used
+ML metrics; we leave the comparison with respect to clinical fairness and bias as an easy future
+extension to our framework (see Appendix F). Finally, we advise users of our benchmark to carefully
+consider the compromises made to allow for cohort harmonization; we strongly recommend clinical
+validation before making practical decisions based on the developed models.
+6 C ONCLUSION
+Routine medical data is highly complex. Without clear ground truth, researchers are inevitably forced
+to make arbitrary design choices when defining outcomes and populations of interest. To promote
+comparable and reproducible models in this setting, we believe that further tools are needed that
+allow researchers to define clinical prediction tasks transparently, share experimental setups easily,
+and validate results against various data sources. As a flexible and extensible framework for clinical
+modeling on ICU data, Y AIBis meant to be a step towards that goal.
+9
+Published as a conference paper at ICLR 2024
+7 A CKNOWLEDGEMENTS
+Robin van de Water is funded by the “Gemeinsamer Bundesausschuss (G-BA) Innovationsausschuss”
+in the framework of “CASSANDRA - Clinical ASSist AND aleRt Algorithms” (project number
+01VSF20015). We would like to acknowledge the work of Alisher Turubayev, Anna Shopova, Fabian
+Lange, Mahmut Kamalak, Paul Mattes, and Victoria Ayvasky for adding Pytorch Lightning, Weights
+and Biases compatibility, and several optional imputation methods to a later version of the benchmark
+repository.
+8 E THICS STATEMENT
+We do not manage access and do not provide access to any of the full medical datasets included in
+this work, and we adhere to the usage licenses for each dataset. Users can follow the credentialing
+procedures outlined in Appendix C. However, we provide two preprocessed demo datasets out of
+the box for reproducibility and experimentation. The demo task cohorts for MIMIC-III and eICU
+mentioned in that section are derived from the official demo datasets published on PhysioNet by the
+original authors of the respective databases. Each demo dataset represents a small, curated subset
+of data that is freely accessible without any need for human subject training. Both demo datasets
+are published under an Open Data Commons Open Database License v1.0, which explicitly permits
+the adoption and sharing of the data. The original demo data, as well as further information, can be
+found at the MIMIC-III demo and eICU demo Physionet pages.
+9 R EPRODUCIBILITY STATEMENT
+We include the source code of YAIB1 (main benchmark), YAIB-cohorts2 (adaptable cohort
+extraction) and ReciPys3 (extensible preprocessing package) in our submission. Models for each
+task and architecture are publicly available4. In the included source code, a file called PAPER.md5
+describes the reproducibility steps of the experiments in this paper. Specifically, one requires the
+standalone codebase of YAIB-cohorts to first create the cohorts from the acquired data, once you
+have completed the required credentialing (see Appendix C for details). As mentioned, we include
+demo cohort data for each task (results for these cohorts are shown in Appendix B). Appendix D
+describes the data processing and task creation. The usage of Y AIBis detailed in Appendix E.
+Appendix F shows how Y AIBcan be extended with new datasets, clinical concepts, tasks, models,
+and evaluation metrics. Additionally, we refer to the README.md6 and the wiki7 for the usage of
+Y AIB. Appendix G and H detail the experiment design and chosen hyperparameters, respectively.
+Finally, Appendix I contains the machine learning reproducibility checklist for our work.
+1https://github.com/rvandewater/YAIB
+2https://github.com/rvandewater/YAIB-cohorts
+3https://github.com/rvandewater/ReciPys
+4https://github.com/rvandewater/YAIB-models
+5https://github.com/rvandewater/YAIB/blob/master/PAPER.md
+6https://github.com/rvandewater/YAIB/blob/master/README.md
+7https://github.com/rvandewater/YAIB/wiki/YAIB-wiki-home
+10
+Published as a conference paper at ICLR 2024
+REFERENCES
+Martin Abadi, Paul Barham, Jianmin Chen, Zhifeng Chen, Andy Davis, Jeffrey Dean, Matthieu
+Devin, Sanjay Ghemawat, Geoffrey Irving, Michael Isard, Manjunath Kudlur, Josh Levenberg,
+Rajat Monga, Sherry Moore, Derek G. Murray, Benoit Steiner, Paul Tucker, Vijay Vasudevan, Pete
+Warden, Martin Wicke, Yuan Yu, and Xiaoqiang Zheng. TensorFlow: A system for large-scale
+machine learning. In 12th USENIX Symposium on Operating Systems Design and Implementation
+(OSDI 16), pp. 265–283, 2016.
+Shaojie Bai, J. Zico Kolter, and Vladlen Koltun. An Empirical Evaluation of Generic Convolutional
+and Recurrent Networks for Sequence Modeling, April 2018.
+Stephanie Baker, Wei Xiang, and Ian Atkinson. Continuous and automatic mortality risk prediction
+using vital signs in the intensive care unit: A hybrid neural network approach. Scientific Reports,
+10(1):21282, December 2020. ISSN 2045-2322. doi: 10.1038/s41598-020-78184-7.
+Sebastiano Barbieri, James Kemp, Oscar Perez-Concha, Sradha Kotwal, Martin Gallagher, Angus
+Ritchie, and Louisa Jorm. Benchmarking Deep Learning Architectures for Predicting Readmission
+to the ICU and Describing Patients-at-Risk. Scientific Reports, 10(1):1111, January 2020. ISSN
+2045-2322. doi: 10.1038/s41598-020-58053-z.
+Nicolas Bennett, Drago Plecko, Ida-Fong Ukor, Nicolai Meinshausen, and Peter Bühlmann. Ricu: R’s
+interface to intensive care data. GigaScience, 12, June 2023. doi: 10.1093/gigascience/giad041.
+Lukas Biewald. Experiment tracking with weights and biases, 2020.
+Toon Calders, Faisal Kamiran, and Mykola Pechenizkiy. Building Classifiers with Independency
+Constraints. In 2009 IEEE International Conference on Data Mining Workshops , pp. 13–18,
+December 2009. doi: 10.1109/ICDMW.2009.83.
+Jacob S. Calvert, Daniel A. Price, Uli K. Chettipally, Christopher W. Barton, Mitchell D. Feldman,
+Jana L. Hoffman, Melissa Jay, and Ritankar Das. A computational approach to early sepsis
+detection. Computers in Biology and Medicine , 74:69–73, July 2016. ISSN 00104825. doi:
+10.1016/j.compbiomed.2016.05.003.
+Peng Cheng, Lemuel R. Waitman, Yong Hu, and Mei Liu. Predicting Inpatient Acute Kidney Injury
+over Different Time Horizons: How Early and Accurate? AMIA Annual Symposium Proceedings,
+2017:565–574, April 2018. ISSN 1942-597X.
+Kyunghyun Cho, Bart van Merrienboer, Dzmitry Bahdanau, and Yoshua Bengio. On the Properties
+of Neural Machine Translation: Encoder-Decoder Approaches, October 2014.
+Dan Holtmann-Rice, Sergio Guadarrama, and Nathan Silberman. Gin-config. Google, 2018.
+Wenjie Du. PyPOTS: A Python Toolbox for Data Mining on Partially-Observed Time Series, May
+2023.
+Bar Eini-Porat, Ofra Amir, Danny Eytan, and Uri Shalit. Tell me something interesting: Clinical
+utility of machine learning prediction models in the ICU. Journal of Biomedical Informatics, 132:
+104107, August 2022. ISSN 15320464. doi: 10.1016/j.jbi.2022.104107.
+Milo Engoren, Troy Seelhammer, Robert E. Freundlich, Michael D. Maile, Matthew J. G. Sigakis,
+and Thomas A. Schwann. A Comparison of Sepsis-2 (Systemic Inflammatory Response Syndrome
+Based) to Sepsis-3 (Sequential Organ Failure Assessment Based) Definitions—A Multicenter
+Retrospective Study*. Critical Care Medicine, 48(9):1258–1264, September 2020. ISSN 0090-
+3493. doi: 10.1097/CCM.0000000000004449.
+William Falcon and The PyTorch Lightning team. PyTorch lightning. Zenodo, April 2023.
+Lucas M. Fleuren, Thomas L. T. Klausch, Charlotte L. Zwager, Linda J. Schoonmade, Tingjie Guo,
+Luca F. Roggeveen, Eleonora L. Swart, Armand R. J. Girbes, Patrick Thoral, Ari Ercole, Mark
+Hoogendoorn, and Paul W. G. Elbers. Machine learning for the prediction of sepsis: A systematic
+review and meta-analysis of diagnostic test accuracy. Intensive Care Medicine, 46(3):383–400,
+2020a. ISSN 0342-4642. doi: 10.1007/s00134-019-05872-y.
+11
+Published as a conference paper at ICLR 2024
+Lucas M. Fleuren, Patrick Thoral, Duncan Shillan, Ari Ercole, Paul W. G. Elbers, Mark Hoogendoorn,
+Ben Gibbison, Thomas L. T. Klausch, Tingjie Guo, Luca F. Roggeveen, Eleonora L. Swart, Armand
+R. J. Girbes, and Right Data Right Now Collaborators. Machine learning in intensive care medicine:
+Ready for take-off? Intensive Care Medicine, 46(7):1486–1488, July 2020b. ISSN 1432-1238.
+doi: 10.1007/s00134-020-06045-y.
+V . Fomin, J. Anmol, S. Desroziers, J. Kriss, and A. Tejani. High-level library to help with training
+neural networks in PyTorch, 2020.
+Joseph Futoma, Mark Sendak, Blake Cameron, and Katherine Heller. Predicting Disease Progression
+with a Model for Multivariate Longitudinal Clinical Data. In Proceedings of the 1st Machine
+Learning for Healthcare Conference, pp. 42–54. PMLR, December 2016.
+Leo Grinsztajn, Edouard Oyallon, and Gael Varoquaux. Why do tree-based models still outperform
+deep learning on typical tabular data? InThirty-Sixth Conference on Neural Information Processing
+Systems Datasets and Benchmarks Track, September 2022.
+Chonghui Guo, Menglin Lu, and Jingfeng Chen. An evaluation of time series summary statistics as
+features for clinical prediction tasks. BMC Medical Informatics and Decision Making, 20(1):48,
+December 2020. ISSN 1472-6947. doi: 10.1186/s12911-020-1063-x.
+Mehak Gupta, Brennan Gallamoza, Nicolas Cutrona, Pranjal Dhakal, Raphael Poulain, and Rahma-
+tollah Beheshti. An Extensive Data Processing Pipeline for MIMIC-IV, September 2022.
+Moritz Hardt, Eric Price, Eric Price, and Nati Srebro. Equality of Opportunity in Supervised Learning.
+In Advances in Neural Information Processing Systems, volume 29. Curran Associates, Inc., 2016.
+Hrayr Harutyunyan, Hrant Khachatrian, David C. Kale, Greg Ver Steeg, and Aram Galstyan. Multitask
+learning and benchmarking with clinical time series data. Scientific Data, 6(1):96, December 2019.
+ISSN 2052-4463. doi: 10.1038/s41597-019-0103-9.
+Tim Head, Manoj Kumar, Holger Nahrstaedt, Gilles Louppe, and Iaroslav Shcherbatyi. Scikit-
+optimize/scikit-optimize. Zenodo, October 2021.
+Jonathan Ho, Ajay Jain, and Pieter Abbeel. Denoising Diffusion Probabilistic Models. In Advances
+in Neural Information Processing Systems, volume 33, pp. 6840–6851. Curran Associates, Inc.,
+2020.
+Sepp Hochreiter and Jürgen Schmidhuber. Long Short-Term Memory. Technical Report 9, TU
+Munich, 1997.
+Wei Huang, Yuwen Chen, Peng Wang, Xiang Liu, and Shuguang Liu. An Interpretable Temporal
+Convolutional Network Model for Acute Kidney Injury Prediction in the Intensive Care Unit. In
+2021 IEEE International Conference on Bioinformatics and Biomedicine (BIBM), pp. 3021–3028,
+December 2021. doi: 10.1109/BIBM52615.2021.9669653.
+Stephanie L Hyland. Early prediction of circulatory failure in the intensive care unit using machine
+learning. Nature MedIcIne, 26:28, 2020.
+Daniel Jarrett, Ioana Bica, Ari Ercole, Jinsung Yoon, and Zhaozhi Qian. CLAIRVOYANCE: A
+PIPELINE TOOLKIT FOR MEDICAL TIME SERIES. International Conference on Learning
+Representations, pp. 32, 2021.
+Daniel Jarrett, Bogdan Cebere, Tennison Liu, Alicia Curth, and Mihaela van der Schaar. HyperImpute:
+Generalized Iterative Imputation with Automatic Model Selection, June 2022.
+Senjun Jin, Lin Chen, Kun Chen, Chaozhou Hu, Sheng’an Hu, and Zhongheng Zhang. Establishment
+of a Chinese critical care database from electronic healthcare records in a tertiary care medical cen-
+ter. Scientific Data, 10(1):49, January 2023. ISSN 2052-4463. doi: 10.1038/s41597-023-01952-3.
+Alistair E. W. Johnson, Tom J. Pollard, and Roger G. Mark. Reproducibility in critical care: A
+mortality prediction case study. In Proceedings of the 2nd Machine Learning for Healthcare
+Conference, pp. 361–376. PMLR, November 2017.
+12
+Published as a conference paper at ICLR 2024
+Alistair E. W. Johnson, Lucas Bulgarelli, Lu Shen, Alvin Gayles, Ayad Shammout, Steven Horng,
+Tom J. Pollard, Benjamin Moody, Brian Gow, Li-wei H. Lehman, Leo A. Celi, and Roger G. Mark.
+MIMIC-IV, a freely accessible electronic health record dataset. Scientific Data, 10(1):1, January
+2023. ISSN 2052-4463. doi: 10.1038/s41597-022-01899-x.
+Alistair E.W. Johnson, Tom J. Pollard, Lu Shen, Li-wei H. Lehman, Mengling Feng, Mohammad
+Ghassemi, Benjamin Moody, Peter Szolovits, Leo Anthony Celi, and Roger G. Mark. MIMIC-III,
+a freely accessible critical care database. Scientific Data, 3(1):160035, December 2016. ISSN
+2052-4463. doi: 10.1038/sdata.2016.35.
+KDIGO. Kidney Disease: Improving Global Outcomes (KDIGO) Acute Kidney Injury Work Group:
+KDIGO clinical practice guideline for acute kidney injury. Kidney International Supplements, 2
+(1), March 2012. ISSN 21571716. doi: 10.1038/kisup.2012.2.
+Guolin Ke, Qi Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei Ye, and Tie-Yan
+Liu. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In Advances in Neural
+Information Processing Systems, volume 30. Curran Associates, Inc., 2017.
+Christopher J. Kelly, Alan Karthikesalingam, Mustafa Suleyman, Greg Corrado, and Dominic King.
+Key challenges for delivering clinical impact with artificial intelligence. BMC Medicine, 17(1):
+195, December 2019. ISSN 1741-7015. doi: 10.1186/s12916-019-1426-2.
+Christopher Kok, V . Jahmunah, Shu Lih Oh, Xujuan Zhou, Raj Gururajan, Xiaohui Tao, Kang Hao
+Cheong, Rashmi Gururajan, Filippo Molinari, and U.Rajendra Acharya. Automated prediction of
+sepsis using temporal convolutional network. Computers in Biology and Medicine, 127:103957,
+December 2020. ISSN 00104825. doi: 10.1016/j.compbiomed.2020.103957.
+Zhifeng Kong, Wei Ping, Jiaji Huang, Kexin Zhao, and Bryan Catanzaro. DiffWave: A Versatile
+Diffusion Model for Audio Synthesis, March 2021.
+Jay L. Koyner, Kyle A. Carey, Dana P. Edelson, and Matthew M. Churpek. The Development of a
+Machine Learning Inpatient Acute Kidney Injury Prediction Model*:. Critical Care Medicine, 46
+(7):1070–1077, July 2018. ISSN 0090-3493. doi: 10.1097/CCM.0000000000003123.
+Simon Meyer Lauritsen, Mads Ellersgaard Kalør, Emil Lund Kongsgaard, Katrine Meyer Lauritsen,
+Marianne Johansson Jørgensen, Jeppe Lange, and Bo Thiesson. Early detection of sepsis utilizing
+deep learning on electronic health record event sequences. Artificial Intelligence in Medicine, 104:
+101820, April 2020. ISSN 09333657. doi: 10.1016/j.artmed.2020.101820.
+Mitchell M. Levy, Mitchell P. Fink, John C. Marshall, Edward Abraham, Derek Angus, Deborah Cook,
+Jonathan Cohen, Steven M. Opal, Jean-Louis Vincent, Graham Ramsay, and International Sepsis
+Definitions Conference. 2001 SCCM/ESICM/ACCP/ATS/SIS International Sepsis Definitions
+Conference. Intensive Care Medicine , 29(4):530–538, April 2003. ISSN 0342-4642. doi:
+10.1007/s00134-003-1662-x.
+Bryan Lim, Sercan Ö. Arık, Nicolas Loeff, and Tomas Pfister. Temporal Fusion Transformers for
+interpretable multi-horizon time series forecasting. International Journal of Forecasting, 37(4):
+1748–1764, October 2021. ISSN 0169-2070. doi: 10.1016/j.ijforecast.2021.03.012.
+Sheng-Chieh Lu, Cai Xu, Chandler H. Nguyen, Yimin Geng, André Pfob, and Chris Sidey-Gibbons.
+Machine Learning–Based Short-Term Mortality Prediction Models for Patients With Cancer
+Using Electronic Health Record Data: Systematic Review and Critical Appraisal. JMIR Medical
+Informatics, 10(3):e33182, March 2022. doi: 10.2196/33182.
+Aishwarya Mandyam, Elizabeth C. Yoo, Jeff Soules, Krzysztof Laudanski, and Barbara E. Engelhardt.
+COP-E-CAT: Cleaning and organization pipeline for EHR computational and analytic tasks. In
+Proceedings of the 12th ACM Conference on Bioinformatics, Computational Biology, and Health
+Informatics, pp. 1–9, Gainesville Florida, August 2021. ACM. ISBN 978-1-4503-8450-6. doi:
+10.1145/3459930.3469536.
+Goran Medic, Melodi Kosaner Kließ, Louis Atallah, Jochen Weichert, Saswat Panda, Maarten Postma,
+and Amer El-Kerdi. Evidence-based Clinical Decision Support Systems for the prediction and
+detection of three disease states in critical care: A systematic literature review. F1000Research, 8:
+1728, 2019. ISSN 2046-1402. doi: 10.12688/f1000research.20498.2.
+13
+Published as a conference paper at ICLR 2024
+Katiuscha Merath, J. Madison Hyer, Rittal Mehta, Ayesha Farooq, Fabio Bagante, Kota Sahara,
+Diamantis I. Tsilimigras, Eliza Beal, Anghela Z. Paredes, Lu Wu, Aslam Ejaz, and Timothy M.
+Pawlik. Use of Machine Learning for Prediction of Patient Risk of Postoperative Complications
+After Liver, Pancreatic, and Colorectal Surgery. Journal of Gastrointestinal Surgery , 24(8):
+1843–1851, August 2020. ISSN 1091-255X, 1873-4626. doi: 10.1007/s11605-019-04338-2.
+Michael Moor, Max Horn, Bastian Rieck, Damian Roqueiro, and Karsten Borgwardt. Early Recog-
+nition of Sepsis with Gaussian Process Temporal Convolutional Networks and Dynamic Time
+Warping. In Proceedings of the 4th Machine Learning for Healthcare Conference, pp. 2–26. PMLR,
+October 2019.
+Michael Moor, Nicolas Bennet, Drago Plecko, Max Horn, Bastian Rieck, Nicolai Meinshausen, Peter
+Bühlmann, and Karsten Borgwardt. Predicting sepsis in multi-site, multi-national intensive care
+cohorts using deep learning, July 2021a.
+Michael Moor, Bastian Rieck, Max Horn, Catherine R. Jutzeler, and Karsten Borgwardt. Early
+Prediction of Sepsis in the ICU Using Machine Learning: A Systematic Review. Frontiers in
+Medicine, 8, 2021b. ISSN 2296-858X.
+Sankavi Muralitharan, Walter Nelson, Shuang Di, Michael McGillion, Pj Devereaux, Neil Grant Barr,
+and Jeremy Petch. Machine Learning–Based Early Warning Systems for Clinical Deterioration:
+Systematic Scoping Review. Journal of Medical Internet Research, 23(2):e25187, February 2021.
+ISSN 1438-8871. doi: 10.2196/25187.
+Nicki Skafte Detlefsen, Jiri Borovec, Justus Schock, Ananya Harsh, Teddy Koker, Luca Di Liello,
+Daniel Stancl, Changsheng Quan, Maxim Grechkin, and William Falcon. TorchMetrics - measuring
+reproducibility in PyTorch, February 2022.
+Okke Nikkinen, Timo Kolehmainen, Toni Aaltonen, Elias Jämsä, Seppo Alahuhta, and Merja Vakkala.
+Developing a supervised machine learning model for predicting perioperative acute kidney injury
+in arthroplasty patients. Computers in Biology and Medicine , 144:105351, May 2022. ISSN
+00104825. doi: 10.1016/j.compbiomed.2022.105351.
+Matthieu Oliver, Jérôme Allyn, Rémi Carencotte, Nicolas Allou, and Cyril Ferdynus. Introducing
+the BlendedICU dataset, the first harmonized, international intensive care dataset. Journal of
+Biomedical Informatics, 146:104502, October 2023. ISSN 1532-0464. doi: 10.1016/j.jbi.2023.
+104502.
+Ziyuan Pan, Hao Du, Kee Yuan Ngiam, Fei Wang, Ping Shum, and Mengling Feng. A Self-Correcting
+Deep Learning Approach to Predict Acute Conditions in Critical Care. arXiv:1901.04364 [cs,
+stat], January 2019.
+F. Pedregosa, G. Varoquaux, A. Gramfort, V . Michel, B. Thirion, O. Grisel, M. Blondel, P. Pretten-
+hofer, R. Weiss, V . Dubourg, J. Vanderplas, A. Passos, D. Cournapeau, M. Brucher, M. Perrot, and
+E. Duchesnay. Scikit-learn: Machine learning in Python. Journal of Machine Learning Research,
+12:2825–2830, 2011.
+Adler Perotte, Rajesh Ranganath, Jamie S Hirsch, David Blei, and Noémie Elhadad. Risk prediction
+for chronic kidney disease progression using heterogeneous electronic health record data and time
+series analysis. Journal of the American Medical Informatics Association : JAMIA, 22(4):872–880,
+July 2015. ISSN 1067-5027. doi: 10.1093/jamia/ocv024.
+Romain Pirracchio, Maya L Petersen, Marco Carone, Matthieu Resche Rigon, Sylvie Chevret, and
+Mark J van der Laan. Mortality prediction in intensive care units with the Super ICU Learner
+Algorithm (SICULA): A population-based study. The Lancet Respiratory Medicine, 3(1):42–52,
+January 2015. ISSN 22132600. doi: 10.1016/S2213-2600(14)70239-5.
+Tom J. Pollard, Alistair E. W. Johnson, Jesse D. Raffa, Leo A. Celi, Roger G. Mark, and Omar
+Badawi. The eICU Collaborative Research Database, a freely available multi-center database
+for critical care research. Scientific Data, 5(1):180178, December 2018. ISSN 2052-4463. doi:
+10.1038/sdata.2018.178.
+14
+Published as a conference paper at ICLR 2024
+Sanjay Purushotham, Chuizheng Meng, Zhengping Che, and Yan Liu. Benchmarking deep learning
+models on large healthcare datasets. Journal of Biomedical Informatics, 83:112–134, July 2018.
+ISSN 15320464. doi: 10.1016/j.jbi.2018.04.007.
+Nina Rank, Boris Pfahringer, Jörg Kempfert, Christof Stamm, Titus Kühne, Felix Schoenrath,
+V olkmar Falk, Carsten Eickhoff, and Alexander Meyer. Deep-learning-based real-time prediction
+of acute kidney injury outperforms human predictive performance. npj Digital Medicine, 3(1):139,
+December 2020. ISSN 2398-6352. doi: 10.1038/s41746-020-00346-8.
+Matthew A Reyna, Chris Josef, Salman Seyedi, Russell Jeter, Supreeth P Shashikumar, M Bran-
+don Westover, Ashish Sharma, Shamim Nemati, and Gari D Clifford. Early Prediction of Sepsis
+from Clinical Data: The PhysioNet/Computing in Cardiology Challenge 2019. In 2019 Computing
+in Cardiology (CinC), pp. Page 1–Page 4, September 2019. doi: 10.23919/CinC49843.2019.
+9005736.
+Niklas Rodemund, Bernhard Wernly, Christian Jung, Crispiana Cozowicz, and Andreas Koköfer. The
+Salzburg Intensive Care database (SICdb): An openly available critical care dataset. Intensive Care
+Medicine, April 2023. ISSN 1432-1238. doi: 10.1007/s00134-023-07046-3.
+Olaf Ronneberger, Philipp Fischer, and Thomas Brox. U-Net: Convolutional Networks for Biomedical
+Image Segmentation. In Nassir Navab, Joachim Hornegger, William M. Wells, and Alejandro F.
+Frangi (eds.), Medical Image Computing and Computer-Assisted Intervention – MICCAI 2015,
+Lecture Notes in Computer Science, pp. 234–241, Cham, 2015. Springer International Publishing.
+ISBN 978-3-319-24574-4. doi: 10.1007/978-3-319-24574-4_28.
+Tabinda Sarwar, Sattar Seifollahi, Jeffrey Chan, Xiuzhen Zhang, Vural Aksakalli, Irene Hudson,
+Karin Verspoor, and Lawrence Cavedon. The Secondary Use of Electronic Health Records for
+Data Mining: Data Characteristics and Challenges. ACM Computing Surveys, 55(2):1–40, March
+2023. ISSN 0360-0300, 1557-7341. doi: 10.1145/3490234.
+Christopher M Sauer, Li-Ching Chen, Stephanie L Hyland, Armand Girbes, Paul Elbers, and Leo A
+Celi. Leveraging electronic health records for data science: Common pitfalls and how to avoid
+them. The Lancet Digital Health , 4(12):e893–e898, December 2022a. ISSN 25897500. doi:
+10.1016/S2589-7500(22)00154-6.
+Christopher M. Sauer, Tariq A. Dam, Leo A. Celi, Martin Faltys, Miguel A. A. de la Hoz, Lasith
+Adhikari, Kirsten A. Ziesemer, Armand Girbes, Patrick J. Thoral, and Paul Elbers. Systematic
+Review and Comparison of Publicly Available ICU Data Sets—A Decision Guide for Clinicians
+and Data Scientists. Critical Care Medicine, 50(6):e581–e588, June 2022b. ISSN 0090-3493. doi:
+10.1097/CCM.0000000000005517.
+Evgeny S. Saveliev and Mihaela van der Schaar. TemporAI: Facilitating Machine Learning Innovation
+in Time Domain Tasks for Medicine, January 2023.
+Christopher W. Seymour, Vincent X. Liu, Theodore J. Iwashyna, Frank M. Brunkhorst, Thomas D.
+Rea, André Scherag, Gordon Rubenfeld, Jeremy M. Kahn, Manu Shankar-Hari, Mervyn Singer,
+Clifford S. Deutschman, Gabriel J. Escobar, and Derek C. Angus. Assessment of Clinical Criteria
+for Sepsis: For the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-
+3). JAMA, 315(8):762, February 2016. ISSN 0098-7484. doi: 10.1001/jama.2016.0288.
+Farah Shamout, Tingting Zhu, and David A. Clifton. Machine Learning for Clinical Outcome
+Prediction. IEEE Reviews in Biomedical Engineering , 14:116–126, 2021. ISSN 1937-3333,
+1941-1189. doi: 10.1109/RBME.2020.3007816.
+Alok Sharma, Anupam Shukla, Ritu Tiwari, and Apoorva Mishra. Mortality Prediction of ICU
+patients using Machine Leaning: A survey. In Proceedings of the International Conference on
+Compute and Data Analysis - ICCDA ’17 , pp. 49–53, Lakeland, FL, USA, 2017. ACM Press.
+ISBN 978-1-4503-5241-3. doi: 10.1145/3093241.3093267.
+Seyedmostafa Sheikhalishahi, Vevake Balaraman, and Venet Osmani. Benchmarking machine
+learning models on multi-centre eICU critical care dataset. PLOS ONE, 15(7):e0235424, July
+2020. ISSN 1932-6203. doi: 10.1371/journal.pone.0235424.
+15
+Published as a conference paper at ICLR 2024
+Duncan Shillan, Jonathan A. C. Sterne, Alan Champneys, and Ben Gibbison. Use of machine learning
+to analyse routinely collected intensive care unit data: A systematic review. Critical Care, 23(1):
+284, December 2019. ISSN 1364-8535. doi: 10.1186/s13054-019-2564-9.
+Ikaro Silva, George Moody, Daniel J. Scott, Leo A. Celi, and Roger G. Mark. Predicting In-Hospital
+Mortality of ICU Patients: The PhysioNet/Computing in Cardiology Challenge 2012. Computing
+in Cardiology, 39:245–248, 2012. ISSN 2325-8861.
+Mervyn Singer, Clifford S. Deutschman, Christopher Warren Seymour, Manu Shankar-Hari, Djillali
+Annane, Michael Bauer, Rinaldo Bellomo, Gordon R. Bernard, Jean-Daniel Chiche, Craig M.
+Coopersmith, Richard S. Hotchkiss, Mitchell M. Levy, John C. Marshall, Greg S. Martin, Steven M.
+Opal, Gordon D. Rubenfeld, Tom van der Poll, Jean-Louis Vincent, and Derek C. Angus. The
+Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA, 315(8):
+801–810, February 2016. ISSN 0098-7484. doi: 10.1001/jama.2016.0287.
+Jasper Snoek, Hugo Larochelle, and Ryan P. Adams. Practical Bayesian Optimization of Machine
+Learning Algorithms, August 2012.
+Mahanazuddin Syed, Shorabuddin Syed, Kevin Sexton, Hafsa Bareen Syeda, Maryam Garza,
+Meredith Zozus, Farhanuddin Syed, Salma Begum, Abdullah Usama Syed, Joseph Sanford,
+and Fred Prior. Application of Machine Learning in Intensive Care Unit (ICU) Settings Using
+MIMIC Dataset: Systematic Review. Informatics, 8(1):16, March 2021. ISSN 2227-9709. doi:
+10.3390/informatics8010016.
+Shengpu Tang, Parmida Davarmanesh, Yanmeng Song, Danai Koutra, Michael W Sjoding, and Jenna
+Wiens. Democratizing EHR analyses with FIDDLE: A flexible data-driven preprocessing pipeline
+for structured clinical data. Journal of the American Medical Informatics Association , 27(12):
+1921–1934, December 2020. ISSN 1527-974X. doi: 10.1093/jamia/ocaa139.
+Yusuke Tashiro, Jiaming Song, Yang Song, and Stefano Ermon. CSDI: Conditional Score-based
+Diffusion Models for Probabilistic Time Series Imputation. In Advances in Neural Information
+Processing Systems, volume 34, pp. 24804–24816. Curran Associates, Inc., 2021.
+Patrick J. Thoral, Jan M. Peppink, Ronald H. Driessen, Eric J. G. Sijbrands, Erwin J. O. Kompanje,
+Lewis Kaplan, Heatherlee Bailey, Jozef Kesecioglu, Maurizio Cecconi, Matthew Churpek, Gilles
+Clermont, Mihaela van der Schaar, Ari Ercole, Armand R. J. Girbes, and Paul W. G. Elbers. Sharing
+ICU Patient Data Responsibly Under the Society of Critical Care Medicine/European Society of
+Intensive Care Medicine Joint Data Science Collaboration: The Amsterdam University Medical
+Centers Database (AmsterdamUMCdb) Example*. Critical Care Medicine, 49(6):e563–e577,
+June 2021. ISSN 0090-3493. doi: 10.1097/CCM.0000000000004916.
+Nenad Tomašev, Xavier Glorot, Jack W. Rae, Michal Zielinski, Harry Askham, Andre Saraiva, Anne
+Mottram, Clemens Meyer, Suman Ravuri, Ivan Protsyuk, Alistair Connell, Cían O. Hughes, Alan
+Karthikesalingam, Julien Cornebise, Hugh Montgomery, Geraint Rees, Chris Laing, Clifton R.
+Baker, Kelly Peterson, Ruth Reeves, Demis Hassabis, Dominic King, Mustafa Suleyman, Trevor
+Back, Christopher Nielson, Joseph R. Ledsam, and Shakir Mohamed. A clinically applicable
+approach to continuous prediction of future acute kidney injury. Nature, 572(7767):116–119,
+August 2019. ISSN 1476-4687. doi: 10.1038/s41586-019-1390-1.
+Robin van de Water and Bert Arnrich. Closing Gaps: An Imputation Analysis of ICU Vital Signs. In
+Deep Generative Models for Health Workshop NeurIPS 2023, October 2023.
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz
+Kaiser, and Illia Polosukhin. Attention Is All You Need. arXiv:1706.03762 [cs], December 2017.
+Pauli Virtanen, Ralf Gommers, Travis E. Oliphant, Matt Haberland, Tyler Reddy, David Cournapeau,
+Evgeni Burovski, Pearu Peterson, Warren Weckesser, Jonathan Bright, Stéfan J. van der Walt,
+Matthew Brett, Joshua Wilson, K. Jarrod Millman, Nikolay Mayorov, Andrew R. J. Nelson, Eric
+Jones, Robert Kern, Eric Larson, C J Carey, ˙Ilhan Polat, Yu Feng, Eric W. Moore, Jake VanderPlas,
+Denis Laxalde, Josef Perktold, Robert Cimrman, Ian Henriksen, E. A. Quintero, Charles R. Harris,
+Anne M. Archibald, Antônio H. Ribeiro, Fabian Pedregosa, Paul van Mulbregt, and SciPy 1.0
+Contributors. SciPy 1.0: Fundamental algorithms for scientific computing in python. Nature
+Methods, 17:261–272, 2020. doi: 10.1038/s41592-019-0686-2.
+16
+Published as a conference paper at ICLR 2024
+Deepak V ohra. Apache Parquet. In Deepak V ohra (ed.),Practical Hadoop Ecosystem: A Definitive
+Guide to Hadoop-Related Frameworks and Tools, pp. 325–335. Apress, Berkeley, CA, 2016. ISBN
+978-1-4842-2199-0. doi: 10.1007/978-1-4842-2199-0_8.
+Hui Wang, Fuxing Deng, Buyao Zhang, and Shuangping Zhao. Real-Time Prediction of AKI Among
+Middle-Aged and Older in ICU: A Retrospective and Machine Learning Study. Preprint, In Review,
+August 2020a.
+Shirly Wang, Matthew B. A. McDermott, Geeticka Chauhan, Marzyeh Ghassemi, Michael C. Hughes,
+and Tristan Naumann. MIMIC-Extract: A data extraction, preprocessing, and representation
+pipeline for MIMIC-III. In Proceedings of the ACM Conference on Health, Inference, and
+Learning, pp. 222–235, Toronto Ontario Canada, April 2020b. ACM. ISBN 978-1-4503-7046-2.
+doi: 10.1145/3368555.3384469.
+Yuqing Wang, Yun Zhao, Rachael Callcut, and Linda Petzold. Integrating Physiological Time Series
+and Clinical Notes with Transformer for Early Prediction of Sepsis, March 2022.
+Chaoqi Yang, Zhenbang Wu, Patrick Jiang, Zhen Lin, Junyi Gao, Benjamin P. Danek, and Jimeng
+Sun. PyHealth: A Deep Learning Toolkit for Healthcare Applications. In Proceedings of the 29th
+ACM SIGKDD Conference on Knowledge Discovery and Data Mining, KDD ’23, pp. 5788–5789,
+New York, NY , USA, August 2023. Association for Computing Machinery. ISBN 9798400701030.
+doi: 10.1145/3580305.3599178.
+Hugo Yèche, Rita Kuznetsova, Marc Zimmermann, Matthias Hüser, Xinrui Lyu, Martin Faltys, and
+Gunnar Rätsch. HiRID-ICU-Benchmark – A Comprehensive Machine Learning Benchmark on
+High-resolution ICU Data. arXiv:2111.08536 [cs], January 2022.
+Andy B. Yoo, Morris A. Jette, and Mark Grondona. SLURM: Simple Linux Utility for Resource
+Management. In Dror Feitelson, Larry Rudolph, and Uwe Schwiegelshohn (eds.), Job Schedul-
+ing Strategies for Parallel Processing, Lecture Notes in Computer Science, pp. 44–60, Berlin,
+Heidelberg, 2003. Springer. ISBN 978-3-540-39727-4. doi: 10.1007/10968987_3.
+17
+Published as a conference paper at ICLR 2024
+APPENDICES : TABLE OF CONTENTS
+• A PPENDIX A: YAIB’ S CONTRIBUTION IN CONTEXT
+• A PPENDIX B: E XTENDED RESULTS
+• A PPENDIX C: D ATASETS
+• A PPENDIX D: O UTCOME DEFINITIONS
+• A PPENDIX E: YAIB’ S USAGE AND IMPLEMENTATION
+• A PPENDIX F: E XTENDING YAIB
+• A PPENDIX G: E XPERIMENTAL SETUP AND REPRODUCIBILITY
+• A PPENDIX H: H YPERPARAMETERS
+• A PPENDIX I: M ACHINE LEARNING REPRODUCIBILITY CHECKLIST
+A A PPENDIX : YAIB’S CONTRIBUTION IN CONTEXT
+This Appendix provides an extensive description for the positioning of Y AIBin the contemporary
+clinical ML research landscape. We particularly recommend it to those that are looking into creating
+their own solutions for clinical ML.
+A.1 E XTENSIBILITY AND REPRODUCIBILITY
+We designed Y AIBto be as extensible as possible while retaining full reproducibility. This means
+easy support of new databases, clinical concepts, tasks, experiment configurations, preprocessing
+pipelines, imputation methods, models, and evaluation metrics. If changes are necessary, they need to
+be reproducible and easily shareable across research teams. If the user only requires a few default
+ICU tasks from a single i.i.d. dataset to test their new method, any existing ICU benchmarks could be
+sufficient. Users do not need to apply for access to multiple datasets and do not have to deal with the
+intricacies of the clinical task definition. As long as the integration of a new model is seamless, such
+simple frameworks are fit-for-purpose and abstract much of the complexity, allowing the user to only
+worry about one thing: their model. If multiple papers used the exact same benchmark, results are
+also directly comparable between papers (an “apples-to-apples” comparison).
+However, we found that this setup tends to be too restrictive and thus unrealistic. Users often want to
+highlight a particular aspect of their model, prompting them to adapt to the default task. At other
+times, they want to show clinical impact and need to adapt the default task to make it more realistic.
+Given the lack of successful translation of prediction models into clinical practice, reviewers are also
+increasingly requesting external validation – sometimes with multiple endpoints – which is difficult
+to shoehorn into most existing solutions. Y AIBembraces the need to tweak experimental setups.
+Results will no longer be directly comparable between papers, but we argue that true apples-to-apples
+comparisons were inherently rare. Instead of forcing users into a rigid framework, it allows for
+adaptations but requires them to be done in a transparent manner. Absolute performance should be
+compared only within the same paper or among papers with the same task setup (see our examples in
+Tables 5 and 6).
+To facilitate the transparency of adaptations, we rely on a sophisticated framework to define clinical
+concepts across multiple datasets (ricu). We have adapted and extended ricu to provide a standard
+workflow for Y AIBto integrate new databases and define new clinical concepts. To date, it has
+been successfully used to bring 4/5 +1 ICU datasets into a common format (including our addition
+of the Salzburg Intensive Care Database, which is currently in quality control). This approach is
+flexible enough that we have not yet encountered significant restrictions in mapping admissions,
+demographics, vital signs, laboratory values, medication (including rates and durations), clinical
+scores, and outcomes at different time scales across datasets. The main restriction of ricu is that it is
+currently implemented in the R language only, but we provide guidance on how to access it via rpy2,
+and we are in the process of porting it to Python; this will make our pipeline even more accessible,
+especially to clinical researchers. Our cohort definition functionality provides helper functions to
+apply inclusion/exclusion criteria on top of ricu and report step-by-step attrition numbers. The cohorts
+can be used in a modular fashion with custom preprocessing steps, imputations, prediction models,
+and evaluation metrics, all using the exact same code across multiple datasets.
+18
+Published as a conference paper at ICLR 2024
+Even so, there will likely be situations where the user may be better off with a custom solution. We
+expect this to occur once their use case diverges significantly from standard supervised learning.
+For example, federated learning or reinforcement learning setups may require significantly different
+training and evaluation loops. These are not currently supported, but we consider this as future work.
+In any case, the user can still use our data processing, cohort generation, and possibly other parts
+of Y AIB(e.g., by exchanging the default training module with a custom module). Authors using
+Y AIBshould, therefore, provide their code and a detailed list of the changes they have made to the
+repository; modern version control allows us to verify this against the originalY AIBrepository easily.
+The Y AIBpipeline has helped us to produce reproducible results quickly and provides the required
+extensibility for our purp
+
+[TRUNCATED at 80000 chars; original 112637]

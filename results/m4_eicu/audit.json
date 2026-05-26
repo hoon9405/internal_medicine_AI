@@ -1,0 +1,63 @@
+{
+  "task": "aki_24h_eicu",
+  "perturbations": [
+    "P1",
+    "P4",
+    "P7"
+  ],
+  "models": [
+    "logreg",
+    "xgb",
+    "mlp"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epsilon": 0.001,
+  "prrr": 0.0,
+  "strict_reversals": 0,
+  "tie_emergence": 0,
+  "total_opportunities": 9,
+  "var_ratio": 6.359062089161315,
+  "var_ratio_ci_lo": 6.332657711372253,
+  "perturbation_drops": {
+    "P1": {
+      "var_ratio_without": 7.204521882473074,
+      "var_ratio_drop": -0.8454597933117585,
+      "strict_without": 0,
+      "tie_without": 0
+    },
+    "P4": {
+      "var_ratio_without": 3.3191720541127983,
+      "var_ratio_drop": 3.039890035048517,
+      "strict_without": 0,
+      "tie_without": 0
+    },
+    "P7": {
+      "var_ratio_without": 5.627380776307857,
+      "var_ratio_drop": 0.7316813128534587,
+      "strict_without": 0,
+      "tie_without": 0
+    }
+  },
+  "verdict": "\ud83d\udfe1 partial \u2014 P4 replicates but P7 also matters externally (unexpected; investigate)",
+  "auroc_seed_averaged": {
+    "P1": {
+      "logreg": 0.845280080783553,
+      "xgb": 0.9162824298001814,
+      "mlp": 0.899567280005511
+    },
+    "P4": {
+      "logreg": 0.7885745507409222,
+      "xgb": 0.8524016664598334,
+      "mlp": 0.8059307609893662
+    },
+    "P7": {
+      "logreg": 0.8598290528650994,
+      "xgb": 0.9221731436052044,
+      "mlp": 0.906910064184059
+    }
+  }
+}

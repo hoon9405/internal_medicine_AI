@@ -1,0 +1,129 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\bibstyle{plainnat}
+\citation{johnson2018mimic,johnson2023mimiciv}
+\citation{pollard2018eicu}
+\citation{wornow2023ehrshot}
+\citation{vandewater2023yaib}
+\citation{huang2025mimicsepsis}
+\citation{choudhary2024icusepsismdp}
+\citation{rajamohan2025foundation,li2019behrt,rasmy2020medbert}
+\citation{tadigotla2026gtbehrtgaps,wang2026cura}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\citation{ke2017lightgbm}
+\citation{li2019behrt}
+\citation{rasmy2020medbert}
+\citation{wornow2023ehrshot}
+\citation{huang2025mimicsepsis}
+\citation{choudhary2024icusepsismdp}
+\citation{vandewater2023yaib}
+\citation{rajamohan2025foundation,irany2026gpt2mimic,li2026dtbehrt}
+\citation{tadigotla2026gtbehrtgaps}
+\citation{wang2026cura}
+\citation{rajamohan2025foundation}
+\citation{tadigotla2026gtbehrtgaps}
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background and Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{2}{Background and Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Public EHR predictive benchmarks.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Critiques of EHR foundation-model evaluation.}{2}{section*.3}\protected@file@percent }
+\citation{collins2024tripodai}
+\citation{norgeot2020miclaim}
+\citation{garate2026governance}
+\citation{johnson2023mimiciv}
+\citation{pollard2018eicu}
+\citation{kdigo2012aki}
+\citation{johnson2018mimic}
+\citation{goradia2021norepi}
+\@writefile{toc}{\contentsline {paragraph}{Distribution shift and cohort sensitivity in clinical machine learning.}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reproducibility instruments and audit checklists.}{3}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Materials and Methods}{3}{section.3}\protected@file@percent }
+\newlabel{sec:methods}{{3}{3}{Materials and Methods}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Data sources and predictive tasks}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:data}{{3.1}{3}{Data sources and predictive tasks}{subsection.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Cohort Perturbation Library (CPL)}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:cpl}{{3.2}{3}{Cohort Perturbation Library (CPL)}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Pairwise Rank-Reversal Rate (PRRR)}{3}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:prrr}{{3.3}{3}{Pairwise Rank-Reversal Rate (PRRR)}{subsection.3.3}{}}
+\citation{chen2016xgboost}
+\citation{ke2017lightgbm}
+\citation{tadigotla2026gtbehrtgaps}
+\citation{wornow2023ehrshot}
+\citation{wornow2023ehrshot}
+\citation{rajamohan2025foundation}
+\citation{huang2025mimicsepsis}
+\citation{wornow2023ehrshot}
+\citation{li2019behrt}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Cohort Perturbation Library (CPL): seven Minimal Plausible perturbations P1--P7 with provenance citations from published EHR benchmark papers. Each perturbation produces a deterministic SQL/pandas filter applied to the patient-level cohort prior to model fitting. Cohorts are SHA-256 content-addressed for reproducibility. See \texttt  {paper/p4\_plausibility\_defense.md} for the full literature-divergence table.}}{4}{table.caption.6}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:cpl}{{1}{4}{Cohort Perturbation Library (CPL): seven Minimal Plausible perturbations P1--P7 with provenance citations from published EHR benchmark papers. Each perturbation produces a deterministic SQL/pandas filter applied to the patient-level cohort prior to model fitting. Cohorts are SHA-256 content-addressed for reproducibility. See \texttt {paper/p4\_plausibility\_defense.md} for the full literature-divergence table}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Rank Stability Audit Protocol (RSAP)}{4}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:rsap}{{3.4}{4}{Rank Stability Audit Protocol (RSAP)}{subsection.3.4}{}}
+\newlabel{fig:hero-flow}{{1a}{5}{Audit instrument flowchart}{figure.caption.7}{}}
+\newlabel{sub@fig:hero-flow}{{a}{5}{Audit instrument flowchart}{figure.caption.7}{}}
+\newlabel{fig:hero-var}{{1b}{5}{Headline result: cohort variance dominates seed variance on both tasks (MIMIC-IV; 95\% bootstrap CI over 15 effective samples)}{figure.caption.7}{}}
+\newlabel{sub@fig:hero-var}{{b}{5}{Headline result: cohort variance dominates seed variance on both tasks (MIMIC-IV; 95\% bootstrap CI over 15 effective samples)}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Cohort Perturbation Audit (CPL+PRRR+RSAP) overview and headline result.} (a) The audit instrument: declarative perturbation library with provenance citations $\to $ patient-grouped GroupShuffleSplit with explicit leakage assertion $\to $ 5 frozen public model families $\times $ 15 effective bootstrap samples $\to $ PRRR (decomposed into strict reversal + tie-emergence) + variance ratio + LOPO + faithful Null-A. (b) On MIMIC-IV under patient-level splitting, Var$_\mathrm  {perturbation}$/Var$_\mathrm  {seed}$ = 2.17 (CI 1.61--3.65) for AKI and 7.02 (4.95--12.71) for Vasopressor, both clearly excluding the seed-noise baseline of 1.0 (gray dashed).}}{5}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:hero}{{1}{5}{\textbf {Cohort Perturbation Audit (CPL+PRRR+RSAP) overview and headline result.} (a) The audit instrument: declarative perturbation library with provenance citations $\to $ patient-grouped GroupShuffleSplit with explicit leakage assertion $\to $ 5 frozen public model families $\times $ 15 effective bootstrap samples $\to $ PRRR (decomposed into strict reversal + tie-emergence) + variance ratio + LOPO + faithful Null-A. (b) On MIMIC-IV under patient-level splitting, Var$_\mathrm {perturbation}$/Var$_\mathrm {seed}$ = 2.17 (CI 1.61--3.65) for AKI and 7.02 (4.95--12.71) for Vasopressor, both clearly excluding the seed-noise baseline of 1.0 (gray dashed)}{figure.caption.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Variance decomposition and rank-fragility summary. Var$_\mathrm  {perturbation}$/Var$_\mathrm  {seed}$ ratio is reported with 95\% bootstrap CI over 15 effective samples (5 seeds $\times $ 3 eval folds). LOPO ratio range gives the min/max ratio across the 7 leave-one-perturbation-out subsets. Strict reversals (both pairs $>$ $\varepsilon =10^{-3}$ AND signs flip) and tie-emergence (one pair within $\varepsilon $, the other not) are reported separately to resolve the conflation in PRRR. Patient-level GroupShuffleSplit by \texttt  {subject\_id}.}}{5}{table.caption.13}\protected@file@percent }
+\newlabel{tab:variance}{{2}{5}{Variance decomposition and rank-fragility summary. Var$_\mathrm {perturbation}$/Var$_\mathrm {seed}$ ratio is reported with 95\% bootstrap CI over 15 effective samples (5 seeds $\times $ 3 eval folds). LOPO ratio range gives the min/max ratio across the 7 leave-one-perturbation-out subsets. Strict reversals (both pairs $>$ $\varepsilon =10^{-3}$ AND signs flip) and tie-emergence (one pair within $\varepsilon $, the other not) are reported separately to resolve the conflation in PRRR. Patient-level GroupShuffleSplit by \texttt {subject\_id}}{table.caption.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{5}{section.4}\protected@file@percent }
+\newlabel{sec:results}{{4}{5}{Results}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Cohort variance dominates seed variance, but H3 is falsified under repetition}{5}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:r1}{{4.1}{5}{Cohort variance dominates seed variance, but H3 is falsified under repetition}{subsection.4.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Cohort variance dominates raw, but pre-registered hypothesis H3 (size-matched persistence) is falsified under repetition.} Bar = single-replicate raw Var ratio. Box + scatter = 5 patient-grouped downsample replicates of size-matched Var ratio. Reported transparently per pre-registration: ratio range AKI [0.52, 2.36], Vaso [0.52, 2.24]; CI lower $> 1$ not always; LOPO\_min $> 1$ not always.}}{6}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:repeated-sm}{{2}{6}{\textbf {Cohort variance dominates raw, but pre-registered hypothesis H3 (size-matched persistence) is falsified under repetition.} Bar = single-replicate raw Var ratio. Box + scatter = 5 patient-grouped downsample replicates of size-matched Var ratio. Reported transparently per pre-registration: ratio range AKI [0.52, 2.36], Vaso [0.52, 2.24]; CI lower $> 1$ not always; LOPO\_min $> 1$ not always}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Pre-registered hypothesis H3 is falsified.}{6}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}The audit falsifies an apparent driver as a leakage artifact and identifies the surviving driver's mechanism}{6}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:r2}{{4.2}{6}{The audit falsifies an apparent driver as a leakage artifact and identifies the surviving driver's mechanism}{subsection.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Train/test 2$\times $2 mechanism decomposition for P4 (medical-ICU restriction) and P7 (readmission inclusion) on each task.} $\Delta _\mathrm  {eval}$ = AUROC(train default $\to $ test perturbed) $-$ AUROC(train default $\to $ test default) measures evaluation-side effect. $\Delta _\mathrm  {train}$ = AUROC(train perturbed $\to $ test default) $-$ AUROC(train default $\to $ test default) measures training-side effect. P7 effects are essentially zero across all models on both tasks under patient-level splitting, confirming the previous stay-level finding was a same-patient cross-split leakage artifact. P4 has training-side dominance ($\Delta _\mathrm  {train}$ $\approx $ 2$\times $ $\Delta _\mathrm  {eval}$ on Vasopressor).}}{7}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:2x2}{{3}{7}{\textbf {Train/test 2$\times $2 mechanism decomposition for P4 (medical-ICU restriction) and P7 (readmission inclusion) on each task.} $\Delta _\mathrm {eval}$ = AUROC(train default $\to $ test perturbed) $-$ AUROC(train default $\to $ test default) measures evaluation-side effect. $\Delta _\mathrm {train}$ = AUROC(train perturbed $\to $ test default) $-$ AUROC(train default $\to $ test default) measures training-side effect. P7 effects are essentially zero across all models on both tasks under patient-level splitting, confirming the previous stay-level finding was a same-patient cross-split leakage artifact. P4 has training-side dominance ($\Delta _\mathrm {train}$ $\approx $ 2$\times $ $\Delta _\mathrm {eval}$ on Vasopressor)}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Architecture-rank stability is model-pool-dependent and replicates on eICU-CRD}{7}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:r3}{{4.3}{7}{Architecture-rank stability is model-pool-dependent and replicates on eICU-CRD}{subsection.4.3}{}}
+\citation{collins2024tripodai}
+\citation{norgeot2020miclaim}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {Architecture-rank stability is competitor-margin-dependent.} With 3 architecturally diverse models (LogReg, XGBoost, MLP), Vasopressor shows 0/45 strict reversals and AKI shows 6/63. Adding LightGBM (within 0.005 AUROC of XGBoost on every perturbation) and XGBoost-shallow expands the model pool to 5 and produces 10/150 strict reversals on Vasopressor and 6/210 on AKI. eICU-CRD vasopressor (5-model) shows 2/30 strict reversals, qualitatively replicating the near-tied effect.}}{8}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:competitor}{{4}{8}{\textbf {Architecture-rank stability is competitor-margin-dependent.} With 3 architecturally diverse models (LogReg, XGBoost, MLP), Vasopressor shows 0/45 strict reversals and AKI shows 6/63. Adding LightGBM (within 0.005 AUROC of XGBoost on every perturbation) and XGBoost-shallow expands the model pool to 5 and produces 10/150 strict reversals on Vasopressor and 6/210 on AKI. eICU-CRD vasopressor (5-model) shows 2/30 strict reversals, qualitatively replicating the near-tied effect}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{8}{section.5}\protected@file@percent }
+\newlabel{sec:discussion}{{5}{8}{Discussion}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Implications for benchmark practice}{8}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:d1}{{5.1}{8}{Implications for benchmark practice}{subsection.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Honest reporting and the falsified pre-registered hypothesis}{8}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:d2}{{5.2}{8}{Honest reporting and the falsified pre-registered hypothesis}{subsection.5.2}{}}
+\citation{wornow2023ehrshot,huang2025mimicsepsis,choudhary2024icusepsismdp}
+\citation{tadigotla2026gtbehrtgaps}
+\citation{li2019behrt,rasmy2020medbert,wornow2023ehrshot}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \textbf  {eICU mechanism replication.} $\Delta $ AUROC of each model under each perturbation relative to the default cohort (P1 first-stay-only). Left: eICU AKI (3 models). Right: eICU Vasopressor (5 models including LightGBM near-tied to XGBoost). On both tasks, P4 (medical-ICU only) is the dominant perturbation driver, while P7 (exclude readmissions) yields $|\Delta \mathrm  {AUROC}| < 0.015$ across all models --- replicating qualitatively the MIMIC-IV finding that P7 is a leakage artifact and P4 is the genuine driver.}}{9}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:eicu}{{5}{9}{\textbf {eICU mechanism replication.} $\Delta $ AUROC of each model under each perturbation relative to the default cohort (P1 first-stay-only). Left: eICU AKI (3 models). Right: eICU Vasopressor (5 models including LightGBM near-tied to XGBoost). On both tasks, P4 (medical-ICU only) is the dominant perturbation driver, while P7 (exclude readmissions) yields $|\Delta \mathrm {AUROC}| < 0.015$ across all models --- replicating qualitatively the MIMIC-IV finding that P7 is a leakage artifact and P4 is the genuine driver}{figure.caption.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Limitations and future work}{9}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:d3}{{5.3}{9}{Limitations and future work}{subsection.5.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{9}{section.6}\protected@file@percent }
+\newlabel{sec:conclusion}{{6}{9}{Conclusion}{section.6}{}}
+\bibdata{references}
+\bibcite{chen2016xgboost}{{1}{2016}{{Chen and Guestrin}}{{}}}
+\bibcite{choudhary2024icusepsismdp}{{2}{2024}{{Choudhary et~al.}}{{Choudhary, Gupta, and Thomas}}}
+\bibcite{collins2024tripodai}{{3}{2024}{{Collins et~al.}}{{Collins, Moons, Dhiman, Riley, Beam, {Van Calster}, Ghassemi, Liu, Reitsma, van Smeden, Boulesteix, Camaradou, Celi, Denaxas, Denniston, Glocker, Golub, Harvey, Heinze, Hoffman, Kengne, Lam, Lee, Loder, Maier-Hein, Mateen, McCradden, Oakden-Rayner, Ordish, Parnell, Rose, Singh, Wynants, and Logullo}}}
+\bibcite{garate2026governance}{{4}{2026}{{G{\'a}rate et~al.}}{{G{\'a}rate, Chausa, Moreno, Luque, D{\'i}az-Brito, and G{\'o}mez}}}
+\bibcite{goradia2021norepi}{{5}{2021}{{Goradia et~al.}}{{Goradia, Sardar, and Yadav}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {Faithful Null-A: observed PRRR vs evaluation-side row-resampling null.} Persisted held-out predictions on the default cohort are resampled 1000 times to the same size as the observed cohort; for each resample, AUROCs are recomputed and PRRR is calculated. Observed PRRR exceeds the null 95th percentile on both tasks, confirming the observed rank-flip rate cannot be explained by evaluation-side noise alone.}}{10}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:null}{{6}{10}{\textbf {Faithful Null-A: observed PRRR vs evaluation-side row-resampling null.} Persisted held-out predictions on the default cohort are resampled 1000 times to the same size as the observed cohort; for each resample, AUROCs are recomputed and PRRR is calculated. Observed PRRR exceeds the null 95th percentile on both tasks, confirming the observed rank-flip rate cannot be explained by evaluation-side noise alone}{figure.caption.12}{}}
+\bibcite{huang2025mimicsepsis}{{6}{2025}{{Huang et~al.}}{{Huang, Yang, and Rahmani}}}
+\bibcite{irany2026gpt2mimic}{{7}{2026}{{Irany and Akwafuo}}{{}}}
+\bibcite{johnson2018mimic}{{8}{2018}{{Johnson et~al.}}{{Johnson, Pollard, and Mark}}}
+\bibcite{johnson2023mimiciv}{{9}{2023}{{Johnson et~al.}}{{Johnson, Bulgarelli, Shen, Gayles, Shammout, Horng, Pollard, Hao, Moody, Gow, Lehman, Celi, and Mark}}}
+\bibcite{ke2017lightgbm}{{10}{2017}{{Ke et~al.}}{{Ke, Meng, Finley, Wang, Chen, Ma, Ye, and Liu}}}
+\bibcite{kdigo2012aki}{{11}{2012}{{Kidney Disease: Improving Global Outcomes (KDIGO) Acute Kidney Injury Work Group}}{{}}}
+\bibcite{li2026dtbehrt}{{12}{2026}{{Li et~al.}}{{Li, Yao, Xu, Liang, Li, Xu, and Liu}}}
+\bibcite{li2019behrt}{{13}{2019}{{Li et~al.}}{{Li, Rao, Solares, Hassaine, Ramakrishnan, Canoy, Zhu, Rahimi, and Salimi-Khorshidi}}}
+\bibcite{norgeot2020miclaim}{{14}{2020}{{Norgeot et~al.}}{{Norgeot, Quer, Beaulieu-Jones, Torkamani, Dias, Gianfrancesco, Arnaout, Kohane, Saria, Topol, Obermeyer, Yu, and Butte}}}
+\bibcite{pollard2018eicu}{{15}{2018}{{Pollard et~al.}}{{Pollard, Johnson, Raffa, Celi, Mark, and Badawi}}}
+\bibcite{rajamohan2025foundation}{{16}{2025}{{Rajamohan et~al.}}{{Rajamohan, Gao, Zhu, Huang, Chen, Cho, Deniz, and Razavian}}}
+\bibcite{rasmy2020medbert}{{17}{2020}{{Rasmy et~al.}}{{Rasmy, Xiang, Xie, Tao, and Zhi}}}
+\bibcite{tadigotla2026gtbehrtgaps}{{18}{2026}{{Tadigotla}}{{}}}
+\bibcite{vandewater2023yaib}{{19}{2023}{{van~de Water et~al.}}{{van~de Water, Schmidt, Elbers, Thoral, Arnrich, and Rockenschaub}}}
+\bibcite{wang2026cura}{{20}{2026}{{Wang et~al.}}{{Wang, Xu, Najjuuko, Alba, and Lu}}}
+\bibcite{wornow2023ehrshot}{{21}{2023}{{Wornow et~al.}}{{Wornow, Thapa, Steinberg, Fries, and Shah}}}
+\gdef \@abspage@last{12}

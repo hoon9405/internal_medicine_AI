@@ -1,0 +1,68 @@
+% Auto-generated LaTeX includes for paper-write phase.
+% Hero figure (Fig 1) is a 2-panel composite: panel (a) is an architecture flowchart
+% generated separately by /figure-spec; panel (b) is fig1b_var_ratio_hero.pdf.
+% At paper-write phase, combine into a single 2-column figure with subfigure environment.
+
+% === Fig 1: Hero (2-panel composite) ===
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}[b]{0.55\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/fig1a_audit_flow.pdf}
+        \caption{Audit instrument flowchart.}
+        \label{fig:hero-flow}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.42\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/fig1b_var_ratio_hero.pdf}
+        \caption{Headline result: cohort variance dominates seed variance on both tasks (MIMIC-IV; 95\% bootstrap CI over 15 effective samples).}
+        \label{fig:hero-var}
+    \end{subfigure}
+    \caption{\textbf{Cohort Perturbation Audit (CPL+PRRR+RSAP) overview and headline result.} (a) The audit instrument: declarative perturbation library with provenance citations $\to$ patient-grouped GroupShuffleSplit with explicit leakage assertion $\to$ 5 frozen public model families $\times$ 15 effective bootstrap samples $\to$ PRRR (decomposed into strict reversal + tie-emergence) + variance ratio + LOPO + faithful Null-A. (b) On MIMIC-IV under patient-level splitting, Var$_\mathrm{perturbation}$/Var$_\mathrm{seed}$ = 2.17 (CI 1.61--3.65) for AKI and 7.02 (4.95--12.71) for Vasopressor, both clearly excluding the seed-noise baseline of 1.0 (gray dashed).}
+    \label{fig:hero}
+\end{figure*}
+
+% === Fig 2: Raw vs repeated size-matched (H3 falsified visualization) ===
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig2_repeated_size_match.pdf}
+    \caption{\textbf{Cohort variance dominates raw, but pre-registered hypothesis H3 (size-matched persistence) is falsified under repetition.} Bar = single-replicate raw Var ratio. Box + scatter = 5 patient-grouped downsample replicates of size-matched Var ratio. Reported transparently per pre-registration: ratio range AKI [0.52, 2.36], Vaso [0.52, 2.24]; CI lower $> 1$ not always; LOPO\_min $> 1$ not always.}
+    \label{fig:repeated-sm}
+\end{figure}
+
+% === Fig 3: Train/Test 2x2 mechanism decomposition ===
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig3_2x2_decomposition.pdf}
+    \caption{\textbf{Train/test 2$\times$2 mechanism decomposition for P4 (medical-ICU restriction) and P7 (readmission inclusion) on each task.} $\Delta_\mathrm{eval}$ = AUROC(train default $\to$ test perturbed) $-$ AUROC(train default $\to$ test default) measures evaluation-side effect. $\Delta_\mathrm{train}$ = AUROC(train perturbed $\to$ test default) $-$ AUROC(train default $\to$ test default) measures training-side effect. P7 effects are essentially zero across all models on both tasks under patient-level splitting, confirming the previous stay-level finding was a same-patient cross-split leakage artifact. P4 has training-side dominance ($\Delta_\mathrm{train}$ $\approx$ 2$\times$ $\Delta_\mathrm{eval}$ on Vasopressor).}
+    \label{fig:2x2}
+\end{figure}
+
+% === Fig 4: Competitor-margin-dependence (3-model vs 5-model strict reversal rate) ===
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig4_competitor_margin.pdf}
+    \caption{\textbf{Architecture-rank stability is competitor-margin-dependent.} With 3 architecturally diverse models (LogReg, XGBoost, MLP), Vasopressor shows 0/45 strict reversals and AKI shows 6/63. Adding LightGBM (within 0.005 AUROC of XGBoost on every perturbation) and XGBoost-shallow expands the model pool to 5 and produces 10/150 strict reversals on Vasopressor and 6/210 on AKI. eICU-CRD vasopressor (5-model) shows 2/30 strict reversals, qualitatively replicating the near-tied effect.}
+    \label{fig:competitor}
+\end{figure}
+
+% === Fig 5: eICU mechanism replication ===
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig5_eicu_replication.pdf}
+    \caption{\textbf{eICU mechanism replication.} $\Delta$ AUROC of each model under each perturbation relative to the default cohort (P1 first-stay-only). Left: eICU AKI (3 models). Right: eICU Vasopressor (5 models including LightGBM near-tied to XGBoost). On both tasks, P4 (medical-ICU only) is the dominant perturbation driver, while P7 (exclude readmissions) yields $|\Delta\mathrm{AUROC}| < 0.015$ across all models --- replicating qualitatively the MIMIC-IV finding that P7 is a leakage artifact and P4 is the genuine driver.}
+    \label{fig:eicu}
+\end{figure}
+
+% === Fig 6: Faithful Null-A (PRRR vs evaluation-side row resampling null) ===
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig6_null_a.pdf}
+    \caption{\textbf{Faithful Null-A: observed PRRR vs evaluation-side row-resampling null.} Persisted held-out predictions on the default cohort are resampled 1000 times to the same size as the observed cohort; for each resample, AUROCs are recomputed and PRRR is calculated. Observed PRRR exceeds the null 95th percentile on both tasks, confirming the observed rank-flip rate cannot be explained by evaluation-side noise alone.}
+    \label{fig:null}
+\end{figure}
+
+% === Tables ===
+% Note: Table 1 (CPL provenance) is \input from §3 Methods to avoid duplicate label.
+\input{figures/TABLE_2_variance.tex}

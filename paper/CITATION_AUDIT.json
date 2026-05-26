@@ -1,0 +1,39 @@
+{
+  "audit_skill": "citation-audit",
+  "verdict": "WARN",
+  "reason_code": "metadata_drift_resolved",
+  "summary": "21 entries verified. 5 [VERIFY] entries had truncated author lists; full author lists now restored. 16 KEEP unchanged. No REPLACE / no REMOVE. Verdict WARN because metadata drift was found and corrected (would be PASS on next clean re-audit).",
+  "audited_input_hashes": {
+    "main.tex": "sha256:b14a669fcbf0af6f4f9061776204ec4e59ae7a7d6923b97079c85a5e0e5af996",
+    "sections/0_abstract.tex": "sha256:39e1b6adfd84aeb2cd19763e8d9f008993557fad84d6da710e35bcf393a294f2",
+    "sections/1_introduction.tex": "sha256:994a038d2684349638584d5832c252f1ee5c13ca2426e7bf4b8e320ac5cc2552",
+    "sections/2_background.tex": "sha256:79d0eb84561e6c161f4c3ec3adbda247254e6804de2957053b7fce7c0c19e05f",
+    "sections/3_methods.tex": "sha256:bf47327f1d65c7ed2bd82cd52cdfd897c5b8ed70cf17bbaf03a42b8d6bac9793",
+    "sections/4_results.tex": "sha256:c4ad034be5dd49701cd6eade13351a4c4681963897e3954ae6a45cc8ee2ff2c6",
+    "sections/5_discussion.tex": "sha256:cf1a6a4462726f80149b968e327a84f6f0d5934dfc1ffa98701837769be48c63",
+    "sections/6_conclusion.tex": "sha256:d53991f035d7e8db2e6417f6018b1497474746240ea296254c71e0c39a6bf342",
+    "references.bib": "sha256:bd826bf11d9a26faa50c3fb3bb1c0a1a0bd1598537fbf0defa4c1d6ccd16f75b",
+    ".aris/citation-audit/contexts.txt": "sha256:212c6ecf86c473a3abe7f07b9856e218e0394fa682a72e119ae354f3c8faeaff"
+  },
+  "trace_path": ".aris/traces/citation-audit/20260430_run01/",
+  "thread_id": "019e11c1-8c1e-7461-989f-0a2584a6837e",
+  "reviewer_model": "gpt-5.4",
+  "reviewer_reasoning": "xhigh",
+  "generated_at": "2026-05-10T12:07:43.602341Z",
+  "details": {
+    "total_entries": 21,
+    "counts": {
+      "KEEP": 16,
+      "FIX": 5,
+      "REPLACE": 0,
+      "REMOVE": 0
+    },
+    "fixes_applied": [
+      "huang2025mimicsepsis: authors restored (Yong Huang, Zhongqi Yang, Amir Rahmani)",
+      "choudhary2024icusepsismdp: authors restored (Kartik Choudhary, Dhawal Gupta, Philip S. Thomas)",
+      "li2026dtbehrt: authors restored (Deyi Li et al., 7 authors)",
+      "wang2026cura: authors restored (Sizhe Wang, Ziqi Xu, Claire Najjuuko, Charles Alba, Chenyang Lu)",
+      "vandewater2023yaib: authors restored (Robin van de Water et al., 6 authors)"
+    ]
+  }
+}
